@@ -1,6 +1,7 @@
 {
   "name": "@trip-planner/api",
   "private": true,
+  "engines": { "node": ">=22.22.3" },
   "scripts": { "postinstall": "prisma generate --config ../../prisma.config.ts", "build": "nest build", "start:dev": "nest start --watch", "start:prod": "node dist/main.js" },
   "dependencies": { "@nestjs/common": "^12.6.3", "@nestjs/config": "^12.1.1", "@nestjs/core": "^12.6.3", "@nestjs/jwt": "^12.0.5", "@nestjs/platform-express": "^12.6.3", "@prisma/adapter-pg": "^7.0.0", "@prisma/client": "^7.0.0", "bcryptjs": "^3.0.2", "class-transformer": "^0.5.1", "class-validator": "^0.14.1", "pg": "^8.13.1", "reflect-metadata": "^0.2.2", "rxjs": "^7.8.1" },
   "devDependencies": { "@nestjs/cli": "^12.0.15", "@nestjs/schematics": "^12.0.17", "@types/express": "^5.0.0", "@types/node": "^22.10.2", "@types/pg": "^8.11.10", "dotenv": "^16.6.1" }
