@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/api/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BudgetLevel {
+  LOW
+  MID
+  HIGH
+}
+enum TravelStyle {
+  CULTURE
+  FOOD
+  NATURE
+  NIGHTLIFE
+  BEACH
+  FAMILY
+}
+enum TripStatus {
+  DRAFT
+  PLANNED
+  COMPLETED
+}
+enum TransportMode {
+  TRAIN
+  BUS
+  FLIGHT
+  FERRY
+}
+enum AttractionCategory {
+  LANDMARK
+  MUSEUM
+  FOOD
+  NATURE
+  ENTERTAINMENT
+  NEIGHBORHOOD
+}
+
+model User {
+  id           String             @id @default(cuid())
+  name         String             @db.VarChar(80)
+  email        String             @unique @db.VarChar(254)
+  passwordHash String             @map("password_hash")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+  trips        Trip[]
+  favorites    Favorite[]
+  @@map("users")
+}
+
+model Country {
+  id        String   @id @default(cuid())
+  name      String
+  nameRo    String   @map("name_ro")
+  code      String   @unique @db.Char(2)
+  cities    City[]
+  @@map("countries")
+}
+
+model City {
+  id               String             @id @default(cuid())
+  name             String
+  slug             String             @unique
+  region           String?
+  latitude         Float
+  longitude        Float
+  countryId        String             @map("country_id")
+  country          Country            @relation(fields: [countryId], references: [id])
+  recommendedDays  Int                @default(3) @map("recommended_days")
+  budgetLevel      BudgetLevel        @default(MID) @map("budget_level")
+  travelStyles     TravelStyle[]      @default([]) @map("travel_styles")
+  estimatedDailyEur Int               @default(90) @map("estimated_daily_eur")
+  shortDescription String             @db.VarChar(500) @map("short_description")
+  climateProfiles  ClimateProfile[]
+  attractions      Attraction[]
+  accommodationAreas AccommodationArea[]
+  airports         Airport[]
+  priceObservations PriceObservation[]
+  routesFrom       TransportRoute[]   @relation("RouteOrigin")
+  routesTo         TransportRoute[]   @relation("RouteDestination")
+  tripDestinations TripDestination[]
+  favorites        Favorite[]
+  @@index([countryId])
+  @@map("cities")
+}
+
+model Attraction {
+  id          String              @id @default(cuid())
+  cityId      String              @map("city_id")
+  city        City                @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  name        String
+  description String?             @db.Text
+  category    AttractionCategory
+  visitHours  Float               @default(2) @map("visit_hours")
+  priceEur    Float?              @map("price_eur")
+  latitude    Float?
+  longitude   Float?
+  tripStops   TripStop[]
+  @@index([cityId, category])
+  @@map("attractions")
+}
+
+model AccommodationArea {
+  id                 String   @id @default(cuid())
+  cityId             String   @map("city_id")
+  city               City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  name               String
+  description        String   @db.Text
+  averageNightlyEur  Float    @map("average_nightly_eur")
+  transitScore       Int      @default(80) @map("transit_score")
+  recommendedFor     String[] @map("recommended_for")
+  airportTransfers AirportTransfer[]
+  @@map("accommodation_areas")
+}
+
+model Airport {
+  id          String            @id @default(cuid())
+  cityId      String            @map("city_id")
+  city        City              @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  name        String
+  iataCode    String            @unique @map("iata_code") @db.Char(3)
+  transfers   AirportTransfer[]
+  @@map("airports")
+}
+
+model AirportTransfer {
+  id                String   @id @default(cuid())
+  airportId         String   @map("airport_id")
+  airport           Airport  @relation(fields: [airportId], references: [id], onDelete: Cascade)
+  accommodationAreaId String @map("accommodation_area_id")
+  accommodationArea AccommodationArea @relation(fields: [accommodationAreaId], references: [id], onDelete: Cascade)
+  mode              String
+  durationMinutes   Int      @map("duration_minutes")
+  priceEur          Float    @map("price_eur")
+  details           String?
+  @@map("airport_transfers")
+}
+
+model ClimateProfile {
+  id                 String   @id @default(cuid())
+  cityId             String   @map("city_id")
+  city               City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  month              Int
+  averageTempC       Float    @map("average_temp_c")
+  rainfallMm         Float    @map("rainfall_mm")
+  sunshineHours      Float    @map("sunshine_hours")
+  estimatedDailyEur  Float    @map("estimated_daily_eur")
+  crowdLevel         Int      @default(3) @map("crowd_level")
+  @@unique([cityId, month])
+  @@map("climate_profiles")
+}
+
+model TransportRoute {
+  id                 String        @id @default(cuid())
+  fromCityId         String        @map("from_city_id")
+  fromCity           City          @relation("RouteOrigin", fields: [fromCityId], references: [id], onDelete: Cascade)
+  toCityId           String        @map("to_city_id")
+  toCity             City          @relation("RouteDestination", fields: [toCityId], references: [id], onDelete: Cascade)
+  mode               TransportMode
+  durationMinutes    Int           @map("duration_minutes")
+  estimatedPriceEur  Float         @map("estimated_price_eur")
+  provider           String?
+  bookingUrl         String?       @map("booking_url")
+  @@unique([fromCityId, toCityId, mode])
+  @@map("transport_routes")
+}
+
+model Trip {
+  id          String             @id @default(cuid())
+  userId      String             @map("user_id")
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  origin      String
+  startDate   DateTime?          @map("start_date") @db.Date
+  endDate     DateTime?          @map("end_date") @db.Date
+  budgetEur   Float?             @map("budget_eur")
+  travelers   Int                @default(1)
+  status      TripStatus         @default(DRAFT)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  destinations TripDestination[]
+  @@index([userId, createdAt])
+  @@map("trips")
+}
+
+model TripDestination {
+  id          String    @id @default(cuid())
+  tripId      String    @map("trip_id")
+  trip        Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  cityId      String    @map("city_id")
+  city        City      @relation(fields: [cityId], references: [id])
+  position    Int
+  nights      Int       @default(2)
+  days        TripDay[]
+  @@unique([tripId, position])
+  @@map("trip_destinations")
+}
+
+model TripDay {
+  id                 String      @id @default(cuid())
+  tripDestinationId  String      @map("trip_destination_id")
+  destination        TripDestination @relation(fields: [tripDestinationId], references: [id], onDelete: Cascade)
+  dayNumber          Int         @map("day_number")
+  notes              String?     @db.Text
+  stops              TripStop[]
+  @@unique([tripDestinationId, dayNumber])
+  @@map("trip_days")
+}
+
+model TripStop {
+  id           String      @id @default(cuid())
+  tripDayId    String      @map("trip_day_id")
+  day          TripDay     @relation(fields: [tripDayId], references: [id], onDelete: Cascade)
+  attractionId String?     @map("attraction_id")
+  attraction   Attraction? @relation(fields: [attractionId], references: [id], onDelete: SetNull)
+  title        String
+  notes        String?     @db.Text
+  startTime    String?     @map("start_time")
+  sortOrder    Int         @default(0) @map("sort_order")
+  @@map("trip_stops")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cityId    String   @map("city_id")
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+  @@unique([userId, cityId])
+  @@map("favorites")
+}
+
+model PriceObservation {
+  id        String   @id @default(cuid())
+  cityId    String   @map("city_id")
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  category  String
+  month     Int
+  priceEur  Float    @map("price_eur")
+  source    String
+  observedAt DateTime @default(now()) @map("observed_at")
+  @@index([cityId, category, month])
+  @@map("price_observations")
+}

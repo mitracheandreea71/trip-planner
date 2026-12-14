@@ -1,0 +1,32 @@
+{
+  "name": "@trip-planner/monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "scripts": {
+    "dev:web": "npm run dev --workspace @trip-planner/web",
+    "dev:api": "npm run start:dev --workspace @trip-planner/api",
+    "build:web": "npm run build --workspace @trip-planner/web",
+    "build:api": "npm run build --workspace @trip-planner/api",
+    "db:generate": "prisma generate --config prisma.config.ts",
+    "db:migrate": "prisma migrate dev --config prisma.config.ts",
+    "db:deploy": "prisma migrate deploy --config prisma.config.ts",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.7",
+    "prisma": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^6.0.0"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
+  }
+}

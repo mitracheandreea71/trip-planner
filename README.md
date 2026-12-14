@@ -1,0 +1,71 @@
+# Trip Planner
+
+Monorepo pentru planificarea călătoriilor în Europa. Frontend-ul Next.js folosește exclusiv API-ul NestJS; NestJS accesează PostgreSQL prin Prisma. Browserul nu primește URI-ul bazei de date sau chei private de furnizori.
+
+## Structură
+
+```text
+apps/
+  web/                 Next.js + TypeScript (interfață, Mapbox, formulare)
+  api/                 NestJS + TypeScript (API REST modular)
+prisma/
+  schema.prisma        modele și relații PostgreSQL
+  migrations/          migrații versionate
+  seed.ts              date de pornire pentru explorer și planner
+docker-compose.yml     PostgreSQL local
+render.yaml            servicii web și API pe Render
+render-deploy.md       configurarea Render + Clever Cloud
+```
+
+## Funcționalitate din starter
+
+- Pagini de pornire, Europe Explorer, autentificare și planner multi-city.
+- Conturi cu parole hash-uite și sesiuni JWT în cookie HttpOnly.
+- Orașe, țări, obiective, zone de cazare, aeroporturi și transferuri în Prisma.
+- Favorite și itinerarii cu mai multe destinații, nopți și zile asociate.
+- Recomandare de perioadă printr-un scor pentru temperatură, soare, ploaie, aglomerație și buget.
+- API-uri separate pentru zboruri, vreme, transferuri și transport. Căutarea zborurilor răspunde că furnizorul nu este configurat până la integrarea unei surse live.
+- Hartă Mapbox în Europe Explorer, activată printr-un public token limitat la originul frontendului.
+
+Datele de pornire pentru climă, tarife și transferuri sunt estimări demonstrative; nu sunt oferte actuale. Recomandarea sezonului este funcțională ca algoritm, însă calitatea ei depinde de înlocuirea acestor estimări cu date climatice și de preț provenite din surse documentate.
+
+## Dezvoltare locală
+
+Instalează Node.js 22.22.3+ și Docker Desktop. Instrucțiunile complete și variabilele pentru deploy sunt în [render-deploy.md](render-deploy.md).
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d db
+npm install
+npm run db:generate
+npm run db:migrate -- --name init
+npm run db:seed
+```
+
+În terminale separate:
+
+```powershell
+npm run dev:api
+npm run dev:web
+```
+
+Web: http://localhost:3000 · API: http://localhost:4000/api · Health: http://localhost:4000/api/health
+
+## Endpointuri API inițiale
+
+- `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- `GET /api/countries`, `GET /api/cities`, `GET /api/cities/:slug`
+- `GET /api/cities/:slug/best-time`, `GET /api/recommendations/best-time?city=:slug`
+- `GET /api/attractions?cityId=:id`, `GET /api/accommodation/cities/:slug`
+- `GET /api/weather/cities/:slug/months`, `GET /api/transport/routes?fromCityId=:id&toCityId=:id`
+- `GET /api/flights/search?from=:iata&to=:iata&date=:date` (503 până la configurarea unui provider)
+- `GET/POST /api/trips`, `GET /api/trips/:id`, `GET/POST/DELETE /api/users/me/favorites`
+
+## Infrastructură
+
+- **Local:** PostgreSQL în Docker Compose.
+- **Baza persistentă:** PostgreSQL Clever Cloud în regiune europeană.
+- **Deploy:** două servicii independente pe Render, web și API.
+- **Migrații:** schema Prisma și migrația inițială sunt versionate; Render aplică `prisma migrate deploy` la pornirea API-ului.
+
+Serviciile nu au fost publicate și Clever Cloud nu este conectat încă: acestea necesită conturile și URL-urile de mediu din platformele respective.
