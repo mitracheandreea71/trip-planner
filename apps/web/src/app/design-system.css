@@ -1347,11 +1347,16 @@ dialog {
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
+  margin-top: 32px;
 }
 
 .auth-gate-actions .home-button {
   min-height: 44px;
   text-decoration: none;
+}
+
+.auth-form-signup .auth-submit {
+  margin-top: 32px;
 }
 
 .auth-gate-signup {
@@ -1363,6 +1368,48 @@ dialog {
 
 .auth-gate-signup:hover {
   color: var(--accent-2);
+}
+
+@media (max-width: 620px) {
+  .home-header.admin-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px 8px;
+    height: auto;
+    min-height: 64px;
+    padding: 10px 5%;
+  }
+
+  .home-header.admin-header > .home-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .home-header.admin-header > .account-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .home-header.admin-header .account-name,
+  .home-header.admin-header .admin-navigation > a:not(.admin-mobile-visible) {
+    display: none;
+  }
+
+  .home-header.admin-header .admin-navigation {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+  }
+
+  .home-header.admin-header .admin-navigation > a.admin-mobile-visible {
+    display: flex;
+    font-size: 10px;
+    white-space: nowrap;
+  }
 }
 
 .auth-gate-card .search-button {

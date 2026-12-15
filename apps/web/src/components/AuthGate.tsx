@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError, api } from '../lib/api';
-import { Skeleton } from './Skeleton';
 
 type GateState = 'checking' | 'authenticated' | 'unauthenticated' | 'error';
 
@@ -38,10 +37,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (state === 'checking') {
     return (
       <main className="loading-state" role="status">
-        <div>
-          <Skeleton className="skeleton-line skeleton-line-title" />
-          <p>Se verifică sesiunea…</p>
-        </div>
+        <p>Se verifică sesiunea…</p>
       </main>
     );
   }

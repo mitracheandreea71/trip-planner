@@ -35,21 +35,27 @@ export function Header({ variant = 'default' }: HeaderProps) {
   }
 
   const home = variant === 'home';
+  const adminNavigation = name && isAdmin;
 
   return (
-    <header className="topbar home-header">
+    <header className={`topbar home-header${adminNavigation ? ' admin-header' : ''}`}>
       <Link className="home-brand" href="/" aria-label="Trip Planner, pagina principală">
         <span className="home-brand-mark">T</span><span>TRIP <b>PLANNER</b></span>
       </Link>
-      <nav aria-label="Navigare principală">
+      <nav className={adminNavigation ? 'admin-navigation' : undefined} aria-label="Navigare principală">
         {home ? <>
-          <Link className="active" href="/">Acasă</Link>
-          <a href="#despre">Despre noi</a>
+          <Link className={`active${adminNavigation ? ' admin-home-nav' : ''}`} href="/">Acasă</Link>
+          <a className={adminNavigation ? 'admin-home-nav' : undefined} href="#despre">Despre noi</a>
+          {adminNavigation && <>
+            <Link className={`admin-mobile-visible${pathname.startsWith('/admin') ? ' active' : ''}`} href="/admin">Cereri de cont</Link>
+            <Link className="admin-mobile-visible" href="/explore">Hartă</Link>
+            <Link className="admin-mobile-visible" href="/plan-trip">Planificator</Link>
+          </>}
         </> : <>
-          <Link className={pathname === '/explore' ? 'active' : ''} href="/explore">Explorează</Link>
-          <Link className={pathname.startsWith('/plan-trip') || pathname.startsWith('/trips/') ? 'active' : ''} href="/plan-trip">Planificator</Link>
+          {adminNavigation && <Link className={`admin-mobile-visible${pathname.startsWith('/admin') ? ' active' : ''}`} href="/admin">Cereri de cont</Link>}
+          {name && <Link className={`${pathname === '/explore' ? 'active' : ''}${adminNavigation ? ' admin-mobile-visible' : ''}`} href="/explore">{isAdmin ? 'Hartă' : 'Explorează'}</Link>}
+          {name && <Link className={`${pathname.startsWith('/plan-trip') || pathname.startsWith('/trips/') ? 'active' : ''}${adminNavigation ? ' admin-mobile-visible' : ''}`} href="/plan-trip">Planificator</Link>}
           {name && <Link className={pathname === '/my-trips' ? 'active' : ''} href="/my-trips">Călătoriile mele</Link>}
-          {name && isAdmin && <Link className={pathname.startsWith('/admin') ? 'active' : ''} href="/admin">Administrare</Link>}
         </>}
       </nav>
       <div className="account-actions">
