@@ -1,0 +1,147 @@
+.page {
+  min-height: calc(100vh - 76px);
+  padding: 64px 7%;
+  background: var(--paper);
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.title {
+  margin: 12px 0 8px;
+  font: 700 34px Manrope, sans-serif;
+  letter-spacing: -1px;
+}
+
+.intro {
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+
+.card {
+  overflow: hidden;
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+}
+
+.sectionTitle {
+  margin: 0;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+  font: 700 16px Manrope, sans-serif;
+}
+
+.notice,
+.error,
+.success {
+  padding: 18px 20px;
+  color: var(--muted);
+}
+
+.notice a {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.error,
+.success {
+  margin: 0;
+}
+
+.error {
+  color: #a63d32;
+}
+
+.success {
+  color: var(--green-dark);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.request:last-child {
+  border-bottom: 0;
+}
+
+.request strong,
+.request span,
+.request small {
+  display: block;
+}
+
+.request span {
+  margin-top: 5px;
+  color: var(--muted);
+}
+
+.request small {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+}
+
+.actions button {
+  min-width: 88px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 5px;
+  color: white;
+  font: 600 12px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.approve {
+  background: var(--green);
+}
+
+.reject {
+  background: #9c4a3e;
+}
+
+@media (max-width: 620px) {
+  .page {
+    padding: 42px 6%;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .request {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

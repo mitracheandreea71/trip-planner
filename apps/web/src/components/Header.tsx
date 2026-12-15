@@ -8,11 +8,15 @@ type HeaderProps = { variant?: 'default' | 'home' };
 
 export function Header({ variant = 'default' }: HeaderProps) {
   const [name, setName] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
-    api<{ user: { name: string } | null }>('/auth/me')
-      .then((data) => setName(data.user?.name || ''))
+    api<{ user: { name: string; role: string } }>('/auth/me')
+      .then((data) => {
+        setName(data.user.name);
+        setIsAdmin(data.user.role === 'ADMIN');
+      })
       .catch(() => undefined);
 
     const savedTheme = window.localStorage.getItem('trip-planner-theme');
@@ -52,6 +56,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
           <Link className="active" href="/explore">Explorează</Link>
           <Link href="/plan-trip">Planificator</Link>
           {name && <Link href="/my-trips">Călătoriile mele</Link>}
+          {name && isAdmin && <Link href="/admin">Administrare</Link>}
         </>}
       </nav>
       <div className="account-actions">

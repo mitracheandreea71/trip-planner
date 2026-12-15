@@ -13,9 +13,10 @@ import { AccommodationModule } from './accommodation/accommodation.module.js';
 import { WeatherModule } from './weather/weather.module.js';
 import { FlightsModule } from './flights/flights.module.js';
 import { TransportModule } from './transport/transport.module.js';
+import { AdminModule } from './admin/admin.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['../../.env', '.env'] }), PrismaModule, AuthModule, CitiesModule, CountriesModule, AttractionsModule, AccommodationModule, WeatherModule, FlightsModule, TransportModule, TripsModule, RecommendationsModule, UsersModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: ['../../.env', '.env'] }), PrismaModule, AuthModule, AdminModule, CitiesModule, CountriesModule, AttractionsModule, AccommodationModule, WeatherModule, FlightsModule, TransportModule, TripsModule, RecommendationsModule, UsersModule],
   controllers: [HealthController],
 })
 export class AppModule {}
