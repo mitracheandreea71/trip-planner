@@ -1,4 +1,4 @@
 import Link from 'next/link';
 import { AuthForm } from '../../components/AuthForm';
 
-export default function LoginPage() { return <div className="auth-page"><header className="auth-header"><Link className="brand" href="/"><span className="brand-mark">r.</span> roamwise</Link><Link className="back-home" href="/">← Înapoi la explorare</Link></header><AuthForm mode="login"/><footer className="auth-footer"><span>© Trip Planner · Planifică mai simplu.</span><span>Made for curious people ✳</span></footer></div>; }
+export default function LoginPage() { return <div className="auth-page"><header className="auth-header"><Link className="home-brand" href="/" aria-label="Trip Planner, pagina principală"><span className="home-brand-mark">T</span><span>TRIP <b>PLANNER</b></span></Link><Link className="back-home" href="/">← Înapoi la explorare</Link></header><AuthForm mode="login"/><footer className="auth-footer"><span>© Trip Planner · Călătorii cu sens.</span><span>Mai multă lume de văzut ✳</span></footer></div>; }

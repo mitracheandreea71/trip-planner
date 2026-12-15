@@ -1,70 +1,78 @@
 .page {
   min-height: calc(100vh - 76px);
-  padding: 64px 7%;
-  background: var(--paper);
+  padding: clamp(40px, 7vw, 82px) 6%;
+  background: var(--home-paper);
+  color: var(--home-ink);
 }
 
 .container {
-  max-width: 1000px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
 .eyebrow {
-  color: var(--green);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  color: var(--home-gold);
+  font: 600 9px 'DM Sans', sans-serif;
+  letter-spacing: 2px;
 }
 
 .title {
-  margin: 12px 0 8px;
-  font: 700 34px Manrope, sans-serif;
-  letter-spacing: -1px;
+  margin: 14px 0 10px;
+  color: var(--home-ink);
+  font: 500 clamp(42px, 5vw, 62px)/1 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -.4px;
 }
 
 .intro {
-  margin: 0 0 28px;
-  color: var(--muted);
+  max-width: 600px;
+  margin: 0 0 34px;
+  color: var(--home-muted);
+  font-size: 13px;
+  line-height: 1.8;
 }
 
 .card {
   overflow: hidden;
-  margin-top: 20px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  margin-top: 24px;
+  border: 1px solid var(--home-line);
+  border-radius: 0;
   background: var(--white);
+  box-shadow: 0 14px 38px rgb(20 38 48 / 5%);
 }
 
 .sectionTitle {
   margin: 0;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--line);
-  font: 700 16px Manrope, sans-serif;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--home-line);
+  color: var(--home-ink);
+  font: 500 27px/1.1 'Cormorant Garamond', Georgia, serif;
 }
 
 .notice,
 .error,
 .success {
-  padding: 18px 20px;
-  color: var(--muted);
+  margin: 0;
+  padding: 16px 20px;
+  color: var(--home-muted);
+  font-size: 12px;
+  line-height: 1.7;
 }
 
 .notice a {
-  color: var(--green);
+  color: var(--home-ink);
   font-weight: 600;
 }
 
-.error,
-.success {
-  margin: 0;
-}
-
 .error {
-  color: #a63d32;
+  border-left: 2px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--home-paper));
+  color: var(--danger);
 }
 
 .success {
-  color: var(--green-dark);
+  border-left: 2px solid var(--home-gold);
+  background: var(--home-paper-soft);
+  color: var(--home-ink);
 }
 
 .list {
@@ -75,11 +83,16 @@
 
 .request {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
-  padding: 20px;
-  border-bottom: 1px solid var(--line);
+  gap: 28px;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--home-line);
+  transition: background-color .2s ease;
+}
+
+.request:hover {
+  background: color-mix(in srgb, var(--home-paper-soft) 55%, transparent);
 }
 
 .request:last-child {
@@ -92,30 +105,46 @@
   display: block;
 }
 
+.request strong {
+  color: var(--home-ink);
+  font: 500 23px/1.1 'Cormorant Garamond', Georgia, serif;
+}
+
 .request span {
-  margin-top: 5px;
-  color: var(--muted);
+  margin-top: 7px;
+  color: var(--home-ink);
+  font-size: 12px;
 }
 
 .request small {
-  margin-top: 7px;
-  color: var(--muted);
-  font-size: 11px;
+  margin-top: 9px;
+  color: var(--home-muted);
+  font-size: 10px;
 }
 
 .actions {
   display: flex;
-  gap: 9px;
+  flex: 0 0 auto;
+  gap: 10px;
 }
 
 .actions button {
-  min-width: 88px;
-  padding: 10px 13px;
-  border: 0;
-  border-radius: 5px;
-  color: white;
-  font: 600 12px 'DM Sans', sans-serif;
+  min-width: 98px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--home-navy);
+  border-radius: 0;
+  background: var(--home-navy);
+  color: var(--home-paper);
+  font: 600 11px 'DM Sans', sans-serif;
   cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.actions button:hover:not(:disabled) {
+  border-color: var(--home-gold);
+  background: var(--home-gold);
+  color: var(--home-ink);
 }
 
 .actions button:disabled {
@@ -123,25 +152,40 @@
   opacity: 0.6;
 }
 
-.approve {
-  background: var(--green);
+.reject {
+  border-color: var(--home-line) !important;
+  background: transparent !important;
+  color: var(--home-ink) !important;
 }
 
-.reject {
-  background: #9c4a3e;
+.reject:hover:not(:disabled) {
+  border-color: var(--danger) !important;
+  background: color-mix(in srgb, var(--danger) 9%, var(--home-paper)) !important;
+  color: var(--danger) !important;
 }
 
 @media (max-width: 620px) {
   .page {
-    padding: 42px 6%;
+    padding: 38px 5%;
   }
 
   .title {
-    font-size: 28px;
+    font-size: 43px;
   }
 
   .request {
     align-items: flex-start;
     flex-direction: column;
+    gap: 17px;
+    padding: 20px;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1;
+    min-width: 0;
   }
 }

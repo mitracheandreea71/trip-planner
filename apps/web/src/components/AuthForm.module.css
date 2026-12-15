@@ -1,6 +1,9 @@
 .success {
-  margin: 10px 0 0;
-  color: #315542;
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border-left: 2px solid var(--home-gold);
+  background: var(--home-paper-soft);
+  color: var(--home-ink);
   font-size: 11px;
-  line-height: 1.6;
+  line-height: 1.7;
 }

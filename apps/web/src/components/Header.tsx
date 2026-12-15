@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 
 type HeaderProps = { variant?: 'default' | 'home' };
 
 export function Header({ variant = 'default' }: HeaderProps) {
+  const pathname = usePathname();
   const [name, setName] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
@@ -44,19 +46,19 @@ export function Header({ variant = 'default' }: HeaderProps) {
   const home = variant === 'home';
 
   return (
-    <header className={home ? 'topbar home-header' : 'topbar'}>
-      <Link className={home ? 'brand home-brand' : 'brand'} href="/" aria-label="Trip Planner, pagina principală">
-        {home ? <><span className="home-brand-mark">T</span><span>TRIP <b>PLANNER</b></span></> : <><span className="brand-mark">r.</span> roamwise</>}
+    <header className="topbar home-header">
+      <Link className="home-brand" href="/" aria-label="Trip Planner, pagina principală">
+        <span className="home-brand-mark">T</span><span>TRIP <b>PLANNER</b></span>
       </Link>
       <nav aria-label="Navigare principală">
         {home ? <>
           <Link className="active" href="/">Acasă</Link>
           <a href="#despre">Despre noi</a>
         </> : <>
-          <Link className="active" href="/explore">Explorează</Link>
-          <Link href="/plan-trip">Planificator</Link>
-          {name && <Link href="/my-trips">Călătoriile mele</Link>}
-          {name && isAdmin && <Link href="/admin">Administrare</Link>}
+          <Link className={pathname === '/explore' ? 'active' : ''} href="/explore">Explorează</Link>
+          <Link className={pathname.startsWith('/plan-trip') || pathname.startsWith('/trips/') ? 'active' : ''} href="/plan-trip">Planificator</Link>
+          {name && <Link className={pathname === '/my-trips' ? 'active' : ''} href="/my-trips">Călătoriile mele</Link>}
+          {name && isAdmin && <Link className={pathname.startsWith('/admin') ? 'active' : ''} href="/admin">Administrare</Link>}
         </>}
       </nav>
       <div className="account-actions">

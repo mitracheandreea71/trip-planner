@@ -3,6 +3,7 @@ import './globals.css';
 import './product.css';
 import './trip.css';
 import './home.css';
+import './design-system.css';
 
 export const metadata: Metadata = {
   title: 'Trip Planner — Călătorii cu sens',
