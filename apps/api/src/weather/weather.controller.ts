@@ -1,7 +1,9 @@
-import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Param, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Controller('weather')
+@UseGuards(JwtAuthGuard)
 export class WeatherController {
   constructor(private readonly prisma: PrismaService) {}
   @Get('cities/:slug/months') async monthly(@Param('slug') slug: string) {

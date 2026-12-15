@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { ThemeSelector } from './ThemeSelector';
@@ -10,6 +10,7 @@ type HeaderProps = { variant?: 'default' | 'home' };
 
 export function Header({ variant = 'default' }: HeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [name, setName] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -27,6 +28,9 @@ export function Header({ variant = 'default' }: HeaderProps) {
       await api('/auth/logout', { method: 'POST' });
     } finally {
       setName('');
+      setIsAdmin(false);
+      router.replace('/');
+      router.refresh();
     }
   }
 

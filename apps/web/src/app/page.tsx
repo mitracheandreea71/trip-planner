@@ -36,7 +36,6 @@ export default function HomePage() {
             <span className="home-kicker home-kicker-light"><i /> CĂLĂTORII CU SENS</span>
             <h1 id="hero-title">Mai mult decât o călătorie.<br /><em>O experiență planificată de tine.</em></h1>
             <p>Descoperă destinații, găsește inspirație și organizează-ți următoarea aventură într-un singur loc.</p>
-            <Link className="home-button home-button-light" href="/explore">Descoperă Trip Planner <span aria-hidden="true">↗</span></Link>
           </div>
           <span className="home-image-caption">EUROPA · NOI POVEȘTI TE AȘTEAPTĂ</span>
         </section>

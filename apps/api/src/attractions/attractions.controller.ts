@@ -1,7 +1,9 @@
-import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Controller('attractions')
+@UseGuards(JwtAuthGuard)
 export class AttractionsController {
   constructor(private readonly prisma: PrismaService) {}
   @Get() async list(@Query('cityId') cityId?: string, @Query('category') category?: string) {

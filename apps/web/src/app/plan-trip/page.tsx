@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Header } from '../../components/Header';
+import { AuthGate } from '../../components/AuthGate';
 import { Reveal } from '../../components/Reveal';
 import { Skeleton } from '../../components/Skeleton';
 import { api, type City } from '../../lib/api';
@@ -78,9 +79,7 @@ function Planner() {
   }
 
   return (
-    <>
-      <Header />
-      <main className="plan-page">
+    <main className="plan-page">
         <span className="eyebrow">PLANIFICATOR MULTI-CITY</span>
         <h1>Vacanța ta, legată frumos.</h1>
         <p className="lead">Alege orașele, împarte nopțile și construiește itinerarul într-un singur loc.</p>
@@ -131,15 +130,17 @@ function Planner() {
             <p className="form-footnote">Ai nevoie de un cont pentru a salva itinerarul.</p>
           </form>
         </Reveal>
-      </main>
-    </>
+    </main>
   );
 }
 
 export default function PlanTripPage() {
   return (
-    <Suspense fallback={<main className="loading-state" role="status"><div><Skeleton className="skeleton-line skeleton-line-title" /><p>Se încarcă planificatorul…</p></div></main>}>
-      <Planner />
-    </Suspense>
+    <>
+      <Header />
+      <Suspense fallback={<main className="loading-state" role="status"><div><Skeleton className="skeleton-line skeleton-line-title" /><p>Se încarcă planificatorul…</p></div></main>}>
+        <AuthGate><Planner /></AuthGate>
+      </Suspense>
+    </>
   );
 }

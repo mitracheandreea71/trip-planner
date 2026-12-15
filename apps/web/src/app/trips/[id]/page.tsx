@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Header } from '../../../components/Header';
+import { AuthGate } from '../../../components/AuthGate';
 import { Reveal } from '../../../components/Reveal';
 import { Skeleton } from '../../../components/Skeleton';
 import { api } from '../../../lib/api';
@@ -36,7 +37,7 @@ type Trip = {
 };
 type BestTime = { months: { monthName: string; score: number; averageTempC: number; estimatedDailyEur: number }[] };
 
-export default function TripDetailPage() {
+function TripDetailContent() {
   const { id } = useParams<{ id: string }>();
   const [trip, setTrip] = useState<Trip | null>(null);
   const [best, setBest] = useState<Record<string, BestTime>>({});
@@ -62,9 +63,7 @@ export default function TripDetailPage() {
   }, [id]);
 
   return (
-    <>
-      <Header />
-      <main className="plan-page">
+    <main className="plan-page">
         <Link className="back-home" href="/my-trips">← Călătoriile mele</Link>
         {error && <p className="api-error" role="alert">{error}</p>}
         {!trip && !error && (
@@ -139,7 +138,10 @@ export default function TripDetailPage() {
             </div>
           </>
         )}
-      </main>
-    </>
+    </main>
   );
+}
+
+export default function TripDetailPage() {
+  return <><Header /><AuthGate><TripDetailContent /></AuthGate></>;
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Header } from '../../components/Header';
+import { AuthGate } from '../../components/AuthGate';
 import { Reveal } from '../../components/Reveal';
 import { Skeleton } from '../../components/Skeleton';
 import { api, type City } from '../../lib/api';
@@ -16,7 +17,7 @@ type Trip = {
 };
 type Favorite = { id: string; city: City };
 
-export default function MyTripsPage() {
+function MyTripsContent() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [error, setError] = useState('');
@@ -47,9 +48,7 @@ export default function MyTripsPage() {
   }, []);
 
   return (
-    <>
-      <Header />
-      <main className="plan-page">
+    <main className="plan-page">
         <span className="eyebrow">COLECȚIA TA</span>
         <h1>Călătoriile mele</h1>
         <p className="lead">Vacanțele pe care le-ai început și locurile pe care le-ai salvat.</p>
@@ -99,7 +98,10 @@ export default function MyTripsPage() {
           </div>
         </Reveal>
         <Link className="search-button create-trip-link" href="/plan-trip">Planifică o vacanță ↗</Link>
-      </main>
-    </>
+    </main>
   );
+}
+
+export default function MyTripsPage() {
+  return <><Header /><AuthGate><MyTripsContent /></AuthGate></>;
 }

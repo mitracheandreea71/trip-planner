@@ -6,6 +6,12 @@ import { FormEvent, useState } from 'react';
 import { api } from '../lib/api';
 import styles from './AuthForm.module.css';
 
+function getSafeRedirectPath() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\') || next.startsWith('/login') || next.startsWith('/signup')) return '/';
+  return next;
+}
+
 export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const router = useRouter(); const signup = mode === 'signup';
   const [error, setError] = useState(''); const [success, setSuccess] = useState(''); const [busy, setBusy] = useState(false);
@@ -18,7 +24,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
     try {
       const result = await api<{ message?: string }>(`/auth/${mode}`, { method: 'POST', body: JSON.stringify(payload) });
       if (signup) { setSuccess(result.message || 'Cererea a fost trimisă și așteaptă aprobarea administratorului.'); formElement.reset(); return; }
-      router.push('/'); router.refresh();
+      router.push(getSafeRedirectPath()); router.refresh();
     }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'A apărut o eroare.'); }
     finally { setBusy(false); }

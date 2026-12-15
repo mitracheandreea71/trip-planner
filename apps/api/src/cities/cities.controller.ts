@@ -1,7 +1,9 @@
-import { BadRequestException, Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, NotFoundException, Param, Query, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CitiesService } from './cities.service.js';
 
 @Controller('cities')
+@UseGuards(JwtAuthGuard)
 export class CitiesController {
   constructor(private readonly cities: CitiesService) {}
   @Get() list(@Query('q') query?: string) { return this.cities.list(query); }
