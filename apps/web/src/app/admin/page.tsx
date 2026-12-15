@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Header } from '../../components/Header';
+import { Reveal } from '../../components/Reveal';
+import { Skeleton } from '../../components/Skeleton';
 import { api } from '../../lib/api';
 import styles from './admin.module.css';
 
@@ -129,74 +131,106 @@ export default function AdminPage() {
           {access === 'admin' && error && <p className={styles.error} role="alert">{error}</p>}
           {access === 'admin' && message && <p className={styles.success} role="status">{message}</p>}
           {access === 'admin' && (
-            <section className={styles.card}>
-              <h2 className={styles.sectionTitle}>Cereri în așteptare</h2>
-              {loading ? <p className={styles.notice}>Se încarcă cererile…</p> : requests.length === 0 ? (
-                <p className={styles.notice}>Nu există cereri în așteptare.</p>
-              ) : (
-                <ul className={styles.list}>
-                  {requests.map((request) => (
-                    <li className={styles.request} key={request.id}>
-                      <div>
-                        <strong>{request.name}</strong>
-                        <span>{request.email}</span>
-                        <small>{new Date(request.createdAt).toLocaleString('ro-RO')}</small>
-                      </div>
-                      <div className={styles.actions}>
-                        <button
-                          className={styles.approve}
-                          disabled={busyId === request.id}
-                          onClick={() => handleRequest(request.id, 'approve')}
-                        >
-                          Aprobă
-                        </button>
-                        <button
-                          className={styles.reject}
-                          disabled={busyId === request.id}
-                          onClick={() => handleRequest(request.id, 'reject')}
-                        >
-                          Respinge
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <Reveal>
+              <section className={styles.card}>
+                <h2 className={styles.sectionTitle}>Cereri în așteptare</h2>
+                {loading ? (
+                  <ul className={styles.list} role="status" aria-label="Se încarcă cererile">
+                    {[0, 1].map((item) => (
+                      <li className={styles.request} key={item}>
+                        <div className={styles.skeletonDetails}>
+                          <Skeleton className="skeleton-line skeleton-line-title" />
+                          <Skeleton className="skeleton-line skeleton-line-short" />
+                          <Skeleton className="skeleton-line" />
+                        </div>
+                        <div className={styles.actions} aria-hidden="true">
+                          <Skeleton className="skeleton-button" />
+                          <Skeleton className="skeleton-button" />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : requests.length === 0 ? (
+                  <p className={styles.notice}>Nu există cereri în așteptare.</p>
+                ) : (
+                  <ul className={styles.list}>
+                    {requests.map((request) => (
+                      <li className={styles.request} key={request.id}>
+                        <div>
+                          <strong>{request.name}</strong>
+                          <span>{request.email}</span>
+                          <small>{new Date(request.createdAt).toLocaleString('ro-RO')}</small>
+                        </div>
+                        <div className={styles.actions}>
+                          <button
+                            className={styles.approve}
+                            disabled={busyId === request.id}
+                            onClick={() => handleRequest(request.id, 'approve')}
+                          >
+                            Aprobă
+                          </button>
+                          <button
+                            className={styles.reject}
+                            disabled={busyId === request.id}
+                            onClick={() => handleRequest(request.id, 'reject')}
+                          >
+                            Respinge
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </Reveal>
           )}
 
           {access === 'admin' && (
-            <section className={styles.card}>
-              <h2 className={styles.sectionTitle}>Utilizatori aprobați</h2>
-              {usersLoading ? <p className={styles.notice}>Se încarcă utilizatorii…</p> : users.length === 0 ? (
-                <p className={styles.notice}>Nu există utilizatori aprobați.</p>
-              ) : (
-                <ul className={styles.list}>
-                  {users.map((user) => (
-                    <li className={styles.request} key={user.id}>
-                      <div>
-                        <strong>{user.name}</strong>
-                        <span>{user.email}</span>
-                        <small>
-                          {new Date(user.createdAt).toLocaleString('ro-RO')} · {user.isActive ? 'Activ' : 'Dezactivat'}
-                        </small>
-                      </div>
-                      {user.isActive && (
-                        <div className={styles.actions}>
-                          <button
-                            className={styles.reject}
-                            disabled={busyId === user.id}
-                            onClick={() => deactivateUser(user.id)}
-                          >
-                            Dezactivează
-                          </button>
+            <Reveal>
+              <section className={styles.card}>
+                <h2 className={styles.sectionTitle}>Utilizatori aprobați</h2>
+                {usersLoading ? (
+                  <ul className={styles.list} role="status" aria-label="Se încarcă utilizatorii aprobați">
+                    {[0, 1].map((item) => (
+                      <li className={styles.request} key={item}>
+                        <div className={styles.skeletonDetails}>
+                          <Skeleton className="skeleton-line skeleton-line-title" />
+                          <Skeleton className="skeleton-line skeleton-line-short" />
+                          <Skeleton className="skeleton-line" />
                         </div>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+                      </li>
+                    ))}
+                  </ul>
+                ) : users.length === 0 ? (
+                  <p className={styles.notice}>Nu există utilizatori aprobați.</p>
+                ) : (
+                  <ul className={styles.list}>
+                    {users.map((user) => (
+                      <li className={styles.request} key={user.id}>
+                        <div>
+                          <strong>{user.name}</strong>
+                          <span>{user.email}</span>
+                          <small>
+                            {new Date(user.createdAt).toLocaleString('ro-RO')} · {user.isActive ? 'Activ' : 'Dezactivat'}
+                          </small>
+                        </div>
+                        {user.isActive && (
+                          <div className={styles.actions}>
+                            <button
+                              className={styles.reject}
+                              disabled={busyId === user.id}
+                              onClick={() => deactivateUser(user.id)}
+                            >
+                              Dezactivează
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </Reveal>
           )}
         </div>
       </main>

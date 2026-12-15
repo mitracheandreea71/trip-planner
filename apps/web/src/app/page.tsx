@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Header } from '../components/Header';
+import { Reveal } from '../components/Reveal';
 
 const principles = [
   {
@@ -30,6 +31,7 @@ export default function HomePage() {
         <section className="home-hero" aria-labelledby="hero-title">
           <div className="home-hero-image" role="img" aria-label="Coastă mediteraneeană scăldată în lumina apusului" />
           <div className="home-hero-shade" />
+          <div className="home-flight-path" aria-hidden="true"><span>✈</span></div>
           <div className="home-hero-content">
             <span className="home-kicker home-kicker-light"><i /> CĂLĂTORII CU SENS</span>
             <h1 id="hero-title">Mai mult decât o călătorie.<br /><em>O experiență planificată de tine.</em></h1>
@@ -39,30 +41,34 @@ export default function HomePage() {
           <span className="home-image-caption">EUROPA · NOI POVEȘTI TE AȘTEAPTĂ</span>
         </section>
 
-        <section className="home-intro" id="despre" aria-labelledby="intro-title">
-          <div className="home-intro-label"><span className="home-kicker">DESPRE TRIP PLANNER</span><span className="home-rule" /></div>
-          <div className="home-intro-copy">
-            <h2 id="intro-title">Mai puțin timp căutând.<br /><em>Mai mult timp trăind.</em></h2>
-            <p>Trip Planner reunește explorarea destinațiilor și planificarea vacanțelor într-un spațiu simplu, făcut pentru călători curioși. Pornești de la o idee, descoperi ce ți se potrivește și îți conturezi propriul drum.</p>
-          </div>
-        </section>
+        <Reveal>
+          <section className="home-intro" id="despre" aria-labelledby="intro-title">
+            <div className="home-intro-label"><span className="home-kicker">DESPRE TRIP PLANNER</span><span className="home-rule" /></div>
+            <div className="home-intro-copy">
+              <h2 id="intro-title">Mai puțin timp căutând.<br /><em>Mai mult timp trăind.</em></h2>
+              <p>Trip Planner reunește explorarea destinațiilor și planificarea vacanțelor într-un spațiu simplu, făcut pentru călători curioși. Pornești de la o idee, descoperi ce ți se potrivește și îți conturezi propriul drum.</p>
+            </div>
+          </section>
+        </Reveal>
 
-        <section className="home-principles" aria-labelledby="principles-title">
-          <div className="home-section-heading">
-            <span className="home-kicker">CĂLĂTORIA ÎNCEPE CU O IDEE</span>
-            <h2 id="principles-title">Trei pași. Lumea ta de descoperit.</h2>
-          </div>
-          <div className="home-principle-grid">
-            {principles.map((principle) => (
-              <article className="home-principle" key={principle.number}>
-                <div className="home-principle-top"><span>{principle.number}</span><span className="home-principle-icon" aria-hidden="true">{principle.icon}</span></div>
-                <h3>{principle.title}</h3>
-                <p>{principle.description}</p>
-                <span className="home-principle-line" />
-              </article>
-            ))}
-          </div>
-        </section>
+        <Reveal>
+          <section className="home-principles" aria-labelledby="principles-title">
+            <div className="home-section-heading">
+              <span className="home-kicker">CĂLĂTORIA ÎNCEPE CU O IDEE</span>
+              <h2 id="principles-title">Trei pași. Lumea ta de descoperit.</h2>
+            </div>
+            <div className="home-principle-grid">
+              {principles.map((principle) => (
+                <article className="home-principle" key={principle.number}>
+                  <div className="home-principle-top"><span>{principle.number}</span><span className="home-principle-icon" aria-hidden="true">{principle.icon}</span></div>
+                  <h3>{principle.title}</h3>
+                  <p>{principle.description}</p>
+                  <span className="home-principle-line" />
+                </article>
+              ))}
+            </div>
+          </section>
+        </Reveal>
 
       </main>
 

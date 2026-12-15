@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
+import { ThemeSelector } from './ThemeSelector';
 
 type HeaderProps = { variant?: 'default' | 'home' };
 
@@ -11,7 +12,6 @@ export function Header({ variant = 'default' }: HeaderProps) {
   const pathname = usePathname();
   const [name, setName] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     api<{ user: { name: string; role: string } }>('/auth/me')
@@ -20,20 +20,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
         setIsAdmin(data.user.role === 'ADMIN');
       })
       .catch(() => undefined);
-
-    const savedTheme = window.localStorage.getItem('trip-planner-theme');
-    const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    const initialTheme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : preferredTheme;
-    setTheme(initialTheme);
-    document.documentElement.dataset.theme = initialTheme;
   }, []);
-
-  function toggleTheme() {
-    const nextTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
-    window.localStorage.setItem('trip-planner-theme', nextTheme);
-  }
 
   async function logout() {
     try {
@@ -62,9 +49,7 @@ export function Header({ variant = 'default' }: HeaderProps) {
         </>}
       </nav>
       <div className="account-actions">
-        {home && <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Activează tema ${theme === 'light' ? 'întunecată' : 'luminoasă'}`} title={`Tema ${theme === 'light' ? 'întunecată' : 'luminoasă'}`}>
-          <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
-        </button>}
+        <ThemeSelector />
         {name ? <>
           <span className="account-name">Salut, {name}</span>
           <button className="signup-link" onClick={logout}>Ieșire</button>

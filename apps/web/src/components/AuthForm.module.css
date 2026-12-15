@@ -1,9 +1,11 @@
 .success {
   margin: 12px 0 0;
   padding: 11px 13px;
-  border-left: 2px solid var(--home-gold);
-  background: var(--home-paper-soft);
-  color: var(--home-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line));
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-raised));
+  color: var(--ink);
   font-size: 11px;
   line-height: 1.7;
 }
