@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { CreateTripDto } from './dto/create-trip.dto';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateTripDto } from './dto/create-trip.dto.js';
 
 @Injectable()
 export class TripsService {

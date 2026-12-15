@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { IsString } from 'class-validator';
 import type { Request } from 'express';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { UsersService } from './users.service';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+import { UsersService } from './users.service.js';
 
 class FavoriteDto { @IsString() cityId!: string; }
 @Controller('users/me/favorites')

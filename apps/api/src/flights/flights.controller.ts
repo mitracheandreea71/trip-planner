@@ -1,5 +1,5 @@
 import { Controller, Get, Query, ServiceUnavailableException } from '@nestjs/common';
-import { FlightsService } from './flights.service';
+import { FlightsService } from './flights.service.js';
 
 @Controller('flights')
 export class FlightsController {

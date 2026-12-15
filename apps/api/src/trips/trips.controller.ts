@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
-import { CreateTripDto } from './dto/create-trip.dto';
-import { TripsService } from './trips.service';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+import { CreateTripDto } from './dto/create-trip.dto.js';
+import { TripsService } from './trips.service.js';
 
 @Controller('trips')
 @UseGuards(JwtAuthGuard)

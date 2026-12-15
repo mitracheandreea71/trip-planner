@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { CitiesService } from '../cities/cities.service';
+import { CitiesService } from '../cities/cities.service.js';
 
 @Injectable()
 export class RecommendationsService {

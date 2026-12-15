@@ -1,5 +1,5 @@
 import { BadRequestException, Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
-import { CitiesService } from './cities.service';
+import { CitiesService } from './cities.service.js';
 
 @Controller('cities')
 export class CitiesController {

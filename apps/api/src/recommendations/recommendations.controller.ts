@@ -1,5 +1,5 @@
 import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
-import { RecommendationsService } from './recommendations.service';
+import { RecommendationsService } from './recommendations.service.js';
 
 @Controller('recommendations')
 export class RecommendationsController {
