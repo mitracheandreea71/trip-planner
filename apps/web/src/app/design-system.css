@@ -244,6 +244,10 @@ select:focus-visible {
   opacity: .65;
 }
 
+.auth-form .auth-submit {
+  margin-top: 16px;
+}
+
 .auth-error,
 .api-error {
   border-radius: 0;
@@ -1353,10 +1357,6 @@ dialog {
 .auth-gate-actions .home-button {
   min-height: 44px;
   text-decoration: none;
-}
-
-.auth-form-signup .auth-submit {
-  margin-top: 32px;
 }
 
 .auth-gate-signup {
