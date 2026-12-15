@@ -22,9 +22,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
     const payload: Record<string, string> = { email: String(form.get('email')), password: String(form.get('password')) };
     if (signup) { payload.name = String(form.get('name')); if (payload.password !== String(form.get('confirmPassword'))) { setError('Parolele nu se potrivesc.'); setBusy(false); return; } }
     try {
-      const result = await api<{ message?: string }>(`/auth/${mode}`, { method: 'POST', body: JSON.stringify(payload) });
+      const result = await api<{ message?: string; user?: { role: string } }>(`/auth/${mode}`, { method: 'POST', body: JSON.stringify(payload) });
       if (signup) { setSuccess(result.message || 'Cererea a fost trimisă și așteaptă aprobarea administratorului.'); formElement.reset(); return; }
-      router.push(getSafeRedirectPath()); router.refresh();
+      router.push(result.user?.role === 'ADMIN' ? '/explore' : getSafeRedirectPath()); router.refresh();
     }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'A apărut o eroare.'); }
     finally { setBusy(false); }
