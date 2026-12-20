@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { api, type City } from '../lib/api';
-import EuropeMap from './EuropeMap';
+import EuropeMap, { type EuropeMapStyle } from './EuropeMap';
 import { Reveal } from './Reveal';
 import { Skeleton } from './Skeleton';
 
@@ -10,6 +10,10 @@ export function DestinationExplorer() {
   const [cities, setCities] = useState<City[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [mapStyle, setMapStyle] = useState<EuropeMapStyle>('light');
+  const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
+  const [recenterVersion, setRecenterVersion] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -53,28 +57,71 @@ export function DestinationExplorer() {
     }
   }
 
-  const filtered = useMemo(
-    () => cities.filter((city) => `${city.name} ${city.country.nameRo}`.toLocaleLowerCase('ro').includes(query.toLocaleLowerCase('ro'))),
-    [cities, query],
-  );
+  const filtered = useMemo(() => {
+    const search = query.trim().toLocaleLowerCase('ro');
+    return cities.filter((city) => {
+      const matchesSearch = `${city.name} ${city.country.nameRo}`.toLocaleLowerCase('ro').includes(search);
+      return matchesSearch && (!favoritesOnly || favorites.has(city.id));
+    });
+  }, [cities, favorites, favoritesOnly, query]);
 
   return (
     <>
-      <div className="explorer-toolbar">
-        <div>
+      <section className="explorer-map-stage" aria-label="Hartă interactivă a destinațiilor din Europa">
+        <EuropeMap
+          cities={filtered}
+          mapStyle={mapStyle}
+          selectedCityId={selectedCityId}
+          onSelectCity={setSelectedCityId}
+          recenterVersion={recenterVersion}
+        />
+        <div className="explorer-map-panel">
           <span className="eyebrow">EUROPE EXPLORER</span>
           <h1>Unde te poartă cheful?</h1>
-          <p>Compară orașe și găsește ritmul potrivit pentru vacanța ta.</p>
+          <p>Explorează orașe noi, direct pe hartă.</p>
+          <label className="map-search">
+            <span aria-hidden="true">⌕</span>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Caută oraș sau țară"
+              aria-label="Caută oraș sau țară"
+            />
+            {query && <button type="button" onClick={() => setQuery('')} aria-label="Șterge căutarea">×</button>}
+          </label>
+          <div className="map-explorer-actions">
+            <button
+              className={`map-favorites-filter${favoritesOnly ? ' active' : ''}`}
+              type="button"
+              aria-pressed={favoritesOnly}
+              onClick={() => setFavoritesOnly((value) => !value)}
+            >
+              <span aria-hidden="true">♡</span> Favorite
+            </button>
+            <span className="map-result-count">{filtered.length} {filtered.length === 1 ? 'destinație' : 'destinații'}</span>
+          </div>
+          <div className="map-style-picker" role="group" aria-label="Stilul hărții">
+            {([
+              ['light', 'Lumină'],
+              ['dark', 'Noapte'],
+              ['terrain', 'Relief'],
+            ] as const).map(([style, label]) => (
+              <button
+                className={mapStyle === style ? 'active' : ''}
+                type="button"
+                key={style}
+                aria-pressed={mapStyle === style}
+                onClick={() => setMapStyle(style)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-        <input
-          className="explore-search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Caută oraș sau țară"
-          aria-label="Caută oraș sau țară"
-        />
-      </div>
-      <EuropeMap cities={filtered} />
+        <button className="map-recenter" type="button" onClick={() => setRecenterVersion((value) => value + 1)}>
+          <span aria-hidden="true">◎</span> Europa
+        </button>
+      </section>
       {error && <p className="api-error" role="alert">{error}</p>}
       {loading ? (
         <div className="destination-grid" role="status" aria-label="Se încarcă destinațiile">
