@@ -339,15 +339,15 @@ export function DestinationExplorer() {
                     </button>
                   </div>
                 </div>
-                <p className="city-description">{city.shortDescription}</p>
-                {vacationStart && vacationEnd && stayDays && (
+                {vacationStart && vacationEnd ? (
                   <div className="city-flight-prices" aria-live="polite">
                     {flightResults[city.id]?.results.length ? flightResults[city.id].results.map((flight) => (
                       <div className="city-flight-result" key={`${flight.origin}-${flight.departureAt}-${flight.returnAt}`}>
                         <div>
+                          <span className={`flight-badge ${flight.kind}`}>{flight.kind === 'cheapest' ? 'Cel mai ieftin' : 'Recomandat'}</span>
                           <strong>{formatFlightPrice(flight.price, flight.currency)}</strong>
-                          <span>{formatFlightDate(flight.departureAt)} – {formatFlightDate(flight.returnAt)} · {flight.origin} · {formatStops(flight.stops)}</span>
-                          <small>Date din cache, afișate la {formatFlightDate(flight.fetchedAt.slice(0, 10))}; prețul poate fi diferit la cumpărare.</small>
+                          <span>{formatFlightDate(flight.departureAt)} – {formatFlightDate(flight.returnAt)} · {flight.origin} · {formatStops(flight.stops)}{flight.durationMinutes !== null ? ` · ${formatDuration(flight.durationMinutes)}` : ''}</span>
+                          <small>Preț din cache, afișat la {formatFlightDate(flight.fetchedAt.slice(0, 10))}; poate diferi la cumpărare.</small>
                         </div>
                         <a href={flight.link} target="_blank" rel="noopener noreferrer">Cumpără pe Aviasales ↗</a>
                       </div>
@@ -355,15 +355,21 @@ export function DestinationExplorer() {
                       <p className="flight-note">Nu avem cod de aeroport pentru această destinație.</p>
                     ) : flightResults[city.id]?.status === 'no_cached_prices' ? (
                       <p className="flight-note">Nu am găsit prețuri salvate pentru aceste date.</p>
+                    ) : !stayDays ? (
+                      <p className="flight-note">Alege numărul de zile pentru a căuta zborul dus-întors.</p>
                     ) : flightLoading ? (
                       <p className="flight-note">Se caută prețuri salvate pentru perioada aleasă…</p>
+                    ) : flightError ? (
+                      <p className="flight-note">{flightError}</p>
                     ) : null}
                   </div>
-                )}
-                <div className="city-meta">
-                  <span>{city.recommendedDays} zile · €{city.estimatedDailyEur}/zi</span>
-                  <a href={`/plan-trip?city=${city.slug}`}>Planifică →</a>
-                </div>
+                ) : <>
+                  <p className="city-description">{city.shortDescription}</p>
+                  <div className="city-meta">
+                    <span>{city.recommendedDays} zile · €{city.estimatedDailyEur}/zi</span>
+                    <a href={`/plan-trip?city=${city.slug}`}>Planifică →</a>
+                  </div>
+                </>}
               </div>
             </article>
             </Reveal>
@@ -382,9 +388,11 @@ type FlightPrice = {
   departureAt: string;
   returnAt: string;
   stops: number;
+  durationMinutes: number | null;
   airline: string | null;
   link: string;
   fetchedAt: string;
+  kind: 'cheapest' | 'recommended';
 };
 
 function formatFlightPrice(price: number, currency: string) {
@@ -399,6 +407,12 @@ function formatFlightDate(date: string) {
 function formatStops(stops: number) {
   if (stops === 0) return 'zbor direct';
   return `${stops} ${stops === 1 ? 'escală' : 'escale'}`;
+}
+
+function formatDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return remainingMinutes ? `${hours} h ${remainingMinutes} min` : `${hours} h`;
 }
 
 function getVacationMonths(startDate: string, endDate: string) {

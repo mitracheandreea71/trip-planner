@@ -10,6 +10,7 @@ type CachedFare = {
   departureAt: string;
   returnAt: string;
   stops: number;
+  durationMinutes: number | null;
   airline: string | null;
   link: string;
   fetchedAt: string;
@@ -23,6 +24,7 @@ type ProviderFare = {
   departure_at?: unknown;
   return_at?: unknown;
   transfers?: unknown;
+  duration?: unknown;
   airline?: unknown;
   link?: unknown;
   expires_at?: unknown;
@@ -138,6 +140,7 @@ export class FlightsService {
           currency: typeof fare.currency === 'string' ? fare.currency.toUpperCase() : (payload.currency || 'EUR').toUpperCase(),
           departureAt: departDate, returnAt: returnDate,
           stops: typeof fare.transfers === 'number' ? fare.transfers : 0,
+          durationMinutes: typeof fare.duration === 'number' ? fare.duration : null,
           airline: typeof fare.airline === 'string' ? fare.airline : null,
           link: `https://www.aviasales.com${path}`,
           fetchedAt,
@@ -154,6 +157,25 @@ export class FlightsService {
     for (const fare of successful.sort((a, b) => a.price - b.price)) {
       unique.set(`${fare.origin}|${fare.departureAt}|${fare.returnAt}|${fare.price}`, fare);
     }
-    return { cityId: city.id, cityName: city.name, results: [...unique.values()].slice(0, 2), status: unique.size ? 'cached_prices' : 'no_cached_prices' };
+    const fares = [...unique.values()];
+    const cheapest = fares[0];
+    const maxPrice = Math.max(...fares.map((fare) => fare.price));
+    const maxStops = Math.max(...fares.map((fare) => fare.stops), 1);
+    const knownDurations = fares.flatMap((fare) => fare.durationMinutes === null ? [] : [fare.durationMinutes]);
+    const maxDuration = Math.max(...knownDurations, 1);
+    const recommended = [...fares].sort((a, b) => {
+      const score = (fare: CachedFare) => {
+        const priceScore = maxPrice === cheapest.price ? 0 : (fare.price - cheapest.price) / (maxPrice - cheapest.price);
+        const stopsScore = fare.stops / maxStops;
+        const durationScore = fare.durationMinutes === null ? 0.5 : fare.durationMinutes / maxDuration;
+        return priceScore * 0.6 + stopsScore * 0.25 + durationScore * 0.15;
+      };
+      return score(a) - score(b);
+    })[0];
+    const results: Array<CachedFare & { kind: 'cheapest' | 'recommended' }> = cheapest
+      ? [{ ...cheapest, kind: 'cheapest' }]
+      : [];
+    if (recommended && recommended !== cheapest) results.push({ ...recommended, kind: 'recommended' as const });
+    return { cityId: city.id, cityName: city.name, results, status: unique.size ? 'cached_prices' : 'no_cached_prices' };
   }
 }

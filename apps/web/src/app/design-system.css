@@ -2549,6 +2549,19 @@ footer:not(.home-footer):not(.auth-footer) {
   font-size: 15px;
 }
 
+.flight-badge {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.flight-badge.recommended {
+  color: var(--accent-2);
+}
+
 .city-flight-result span,
 .city-flight-result small,
 .flight-note {
