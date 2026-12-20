@@ -48,12 +48,12 @@ export function Header({ variant = 'default' }: HeaderProps) {
           <Link className="admin-mobile-visible" href="/explore">Hartă</Link>
           <Link className="admin-mobile-visible" href="/plan-trip">Planificator</Link>
           <Link className="admin-mobile-visible" href="/my-trips">Călătoriile mele</Link>
-        </> : home ? <>
-          <Link className={`active${adminNavigation ? ' admin-home-nav' : ''}`} href="/">Acasă</Link>
-          <a className={adminNavigation ? 'admin-home-nav' : undefined} href="#despre">Despre noi</a>
+        </> : home && !name ? <>
+          <Link className="active" href="/">Acasă</Link>
+          <a href="#despre">Despre noi</a>
         </> : <>
           {adminNavigation && <Link className={`admin-mobile-visible${pathname.startsWith('/admin') ? ' active' : ''}`} href="/admin">Cereri de cont</Link>}
-          {name && <Link className={`${pathname === '/explore' ? 'active' : ''}${adminNavigation ? ' admin-mobile-visible' : ''}`} href="/explore">{isAdmin ? 'Hartă' : 'Explorează'}</Link>}
+          {name && <Link className={`${pathname === '/explore' ? 'active' : ''}${adminNavigation ? ' admin-mobile-visible' : ''}`} href="/explore">Hartă</Link>}
           {name && <Link className={`${pathname.startsWith('/plan-trip') || pathname.startsWith('/trips/') ? 'active' : ''}${adminNavigation ? ' admin-mobile-visible' : ''}`} href="/plan-trip">Planificator</Link>}
           {name && <Link className={`${pathname === '/my-trips' ? 'active' : ''}${adminNavigation ? ' admin-mobile-visible' : ''}`} href="/my-trips">Călătoriile mele</Link>}
         </>}

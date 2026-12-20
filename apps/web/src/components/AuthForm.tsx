@@ -8,7 +8,7 @@ import styles from './AuthForm.module.css';
 
 function getSafeRedirectPath() {
   const next = new URLSearchParams(window.location.search).get('next');
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\') || next.startsWith('/login') || next.startsWith('/signup')) return '/';
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\') || next.startsWith('/login') || next.startsWith('/signup')) return '/explore';
   return next;
 }
 
