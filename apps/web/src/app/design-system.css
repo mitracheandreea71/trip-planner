@@ -1709,32 +1709,6 @@ footer:not(.home-footer):not(.auth-footer) {
   color: var(--ink);
 }
 
-.explore-page .map-pin {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  border: 3px solid #fff;
-  background: linear-gradient(145deg, var(--accent), var(--accent-2));
-  box-shadow: 0 4px 14px rgb(25 34 74 / 38%);
-  transition: transform .2s ease;
-}
-
-.explore-page .map-pin::after {
-  position: absolute;
-  z-index: -1;
-  content: '';
-  inset: -8px;
-  border: 1px solid color-mix(in srgb, var(--accent-2) 60%, transparent);
-  border-radius: 50%;
-  animation: map-pin-pulse 2.4s ease-out infinite;
-}
-
-.explore-page .map-pin:hover,
-.explore-page .map-pin.selected {
-  z-index: 1;
-  transform: scale(1.3);
-}
-
 .map-popup {
   display: grid;
   gap: 5px;
@@ -1790,11 +1764,6 @@ footer:not(.home-footer):not(.auth-footer) {
 .explore-page > .api-error {
   max-width: 1440px;
   margin: 24px auto 0;
-}
-
-@keyframes map-pin-pulse {
-  0% { opacity: .7; transform: scale(.65); }
-  100% { opacity: 0; transform: scale(1.7); }
 }
 
 @media (max-width: 640px) {

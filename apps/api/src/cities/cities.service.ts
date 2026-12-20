@@ -8,7 +8,7 @@ export class CitiesService {
   constructor(private readonly prisma: PrismaService) {}
   async list(query?: string) {
     const q = query?.trim();
-    const items = await this.prisma.city.findMany({ where: q ? { OR: [{ name: { contains: q, mode: 'insensitive' } }, { country: { nameRo: { contains: q, mode: 'insensitive' } } }] } : undefined, include: { country: true }, orderBy: { name: 'asc' }, take: 100 });
+    const items = await this.prisma.city.findMany({ where: q ? { OR: [{ name: { contains: q, mode: 'insensitive' } }, { country: { nameRo: { contains: q, mode: 'insensitive' } } }] } : undefined, include: { country: true }, orderBy: { name: 'asc' } });
     return { items };
   }
   detail(slug: string) { return this.prisma.city.findUnique({ where: { slug }, include: { country: true, attractions: true, accommodationAreas: true, airports: { include: { transfers: true } }, climateProfiles: { orderBy: { month: 'asc' } } } }); }

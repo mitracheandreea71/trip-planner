@@ -24,15 +24,25 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('mapbox-gl').Map | null>(null);
   const mapboxRef = useRef<typeof import('mapbox-gl').default | null>(null);
-  const markersRef = useRef<import('mapbox-gl').Marker[]>([]);
-  const markerElementsRef = useRef(new Map<string, HTMLButtonElement>());
+  const popupRef = useRef<import('mapbox-gl').Popup | null>(null);
   const onSelectCityRef = useRef(onSelectCity);
+  const citiesRef = useRef(cities);
+  const selectedCityIdRef = useRef(selectedCityId);
+  const mapStyleRef = useRef(mapStyle);
   const activeMapStyle = useRef<EuropeMapStyle>('light');
   const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
     onSelectCityRef.current = onSelectCity;
-  }, [onSelectCity]);
+    citiesRef.current = cities;
+    selectedCityIdRef.current = selectedCityId;
+    mapStyleRef.current = mapStyle;
+
+    const source = mapRef.current?.getSource('destination-cities');
+    if (source?.type === 'geojson') {
+      source.setData(getCityFeatures(cities, selectedCityId));
+    }
+  }, [cities, mapStyle, onSelectCity, selectedCityId]);
 
   useEffect(() => {
     const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -55,60 +65,83 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
       mapRef.current = map;
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
       map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
-      map.once('load', () => {
+
+      const handleClusterClick = (event: import('mapbox-gl').MapLayerMouseEvent) => {
+        const cluster = event.features?.[0]?.toJSON();
+        const clusterId = cluster?.properties?.cluster_id;
+        if (!cluster || typeof clusterId !== 'number' || cluster.geometry.type !== 'Point') return;
+        const [longitude, latitude] = cluster.geometry.coordinates;
+        if (typeof longitude !== 'number' || typeof latitude !== 'number') return;
+        const source = map.getSource('destination-cities');
+        if (source?.type !== 'geojson') return;
+        source.getClusterExpansionZoom(clusterId, (error, zoom) => {
+          if (error) {
+            console.error('Could not expand destination cluster.', error);
+            return;
+          }
+          if (typeof zoom === 'number') map.easeTo({ center: [longitude, latitude], zoom });
+        });
+      };
+
+      const handleCityClick = (event: import('mapbox-gl').MapLayerMouseEvent) => {
+        const cityId = event.features?.[0]?.toJSON().properties?.cityId;
+        if (typeof cityId !== 'string') return;
+        const city = citiesRef.current.find((item) => item.id === cityId);
+        if (!city) return;
+
+        onSelectCityRef.current(city.id);
+        const popupContent = document.createElement('div');
+        popupContent.className = 'map-popup';
+        const title = document.createElement('strong');
+        title.textContent = city.name;
+        const details = document.createElement('span');
+        details.textContent = `${city.country.nameRo} · ${city.recommendedDays} zile · €${city.estimatedDailyEur}/zi`;
+        const planLink = document.createElement('a');
+        planLink.href = `/plan-trip?city=${encodeURIComponent(city.slug)}`;
+        planLink.textContent = 'Planifică această călătorie →';
+        popupContent.append(title, details, planLink);
+
+        popupRef.current?.remove();
+        popupRef.current = new mapboxgl.Popup({ offset: 14, closeButton: true })
+          .setLngLat([city.longitude, city.latitude])
+          .setDOMContent(popupContent)
+          .addTo(map);
+      };
+
+      const setPointerCursor = () => { map.getCanvas().style.cursor = 'pointer'; };
+      const clearPointerCursor = () => { map.getCanvas().style.cursor = ''; };
+
+      map.on('style.load', () => {
+        if (cancelled) return;
+        addDestinationLayers(map, citiesRef.current, selectedCityIdRef.current, mapStyleRef.current);
+        map.off('click', 'destination-clusters', handleClusterClick);
+        map.off('click', 'destination-points', handleCityClick);
+        map.off('mouseenter', 'destination-clusters', setPointerCursor);
+        map.off('mouseleave', 'destination-clusters', clearPointerCursor);
+        map.off('mouseenter', 'destination-points', setPointerCursor);
+        map.off('mouseleave', 'destination-points', clearPointerCursor);
+        map.on('click', 'destination-clusters', handleClusterClick);
+        map.on('click', 'destination-points', handleCityClick);
+        map.on('mouseenter', 'destination-clusters', setPointerCursor);
+        map.on('mouseleave', 'destination-clusters', clearPointerCursor);
+        map.on('mouseenter', 'destination-points', setPointerCursor);
+        map.on('mouseleave', 'destination-points', clearPointerCursor);
+      });
+
+      map.on('load', () => {
         if (!cancelled) setMapReady(true);
       });
     });
 
     return () => {
       cancelled = true;
-      markersRef.current.forEach((marker) => marker.remove());
-      markersRef.current = [];
-      markerElementsRef.current.clear();
+      popupRef.current?.remove();
+      popupRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
       mapboxRef.current = null;
     };
   }, []);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    const mapboxgl = mapboxRef.current;
-    if (!mapReady || !map || !mapboxgl) return;
-
-    markersRef.current.forEach((marker) => marker.remove());
-    markerElementsRef.current.clear();
-    markersRef.current = cities.map((city) => {
-      const element = document.createElement('button');
-      element.className = 'map-pin';
-      element.setAttribute('aria-label', `Arată ${city.name}`);
-      element.title = city.name;
-      element.addEventListener('click', () => onSelectCityRef.current(city.id));
-      markerElementsRef.current.set(city.id, element);
-
-      const popupContent = document.createElement('div');
-      popupContent.className = 'map-popup';
-      const title = document.createElement('strong');
-      title.textContent = city.name;
-      const details = document.createElement('span');
-      details.textContent = `${city.country.nameRo} · ${city.recommendedDays} zile · €${city.estimatedDailyEur}/zi`;
-      const planLink = document.createElement('a');
-      planLink.href = `/plan-trip?city=${encodeURIComponent(city.slug)}`;
-      planLink.textContent = 'Planifică această călătorie →';
-      popupContent.append(title, details, planLink);
-
-      return new mapboxgl.Marker({ element, anchor: 'center' })
-        .setLngLat([city.longitude, city.latitude])
-        .setPopup(new mapboxgl.Popup({ offset: 18, closeButton: true }).setDOMContent(popupContent))
-        .addTo(map);
-    });
-  }, [cities, mapReady]);
-
-  useEffect(() => {
-    markerElementsRef.current.forEach((element, cityId) => {
-      element.classList.toggle('selected', selectedCityId === cityId);
-    });
-  }, [selectedCityId]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -139,4 +172,103 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
       )}
     </div>
   );
+}
+
+function getCityFeatures(cities: City[], selectedCityId: string | null) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: cities.map((city) => ({
+      type: 'Feature' as const,
+      id: city.id,
+      geometry: {
+        type: 'Point' as const,
+        coordinates: [city.longitude, city.latitude],
+      },
+      properties: {
+        cityId: city.id,
+        name: city.name,
+        selected: city.id === selectedCityId,
+      },
+    })),
+  };
+}
+
+function addDestinationLayers(
+  map: import('mapbox-gl').Map,
+  cities: City[],
+  selectedCityId: string | null,
+  style: EuropeMapStyle,
+) {
+  const source = map.getSource('destination-cities');
+  if (!source) {
+    map.addSource('destination-cities', {
+      type: 'geojson',
+      data: getCityFeatures(cities, selectedCityId),
+      cluster: true,
+      clusterMaxZoom: 6,
+      clusterRadius: 46,
+    });
+  } else if (source.type === 'geojson') {
+    source.setData(getCityFeatures(cities, selectedCityId));
+  }
+
+  if (!map.getLayer('destination-clusters')) map.addLayer({
+    id: 'destination-clusters',
+    type: 'circle',
+    source: 'destination-cities',
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': ['step', ['get', 'point_count'], '#7167f5', 10, '#4d8cf2', 30, '#ec7198'],
+      'circle-radius': ['step', ['get', 'point_count'], 18, 10, 23, 30, 28],
+      'circle-stroke-color': '#ffffff',
+      'circle-stroke-width': 3,
+      'circle-opacity': 0.94,
+    },
+  });
+  if (!map.getLayer('destination-cluster-count')) map.addLayer({
+    id: 'destination-cluster-count',
+    type: 'symbol',
+    source: 'destination-cities',
+    filter: ['has', 'point_count'],
+    layout: {
+      'text-field': ['get', 'point_count_abbreviated'],
+      'text-size': 12,
+      'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+    },
+    paint: { 'text-color': '#ffffff' },
+  });
+  if (!map.getLayer('destination-points')) map.addLayer({
+    id: 'destination-points',
+    type: 'circle',
+    source: 'destination-cities',
+    filter: ['!', ['has', 'point_count']],
+    paint: {
+      'circle-color': ['case', ['get', 'selected'], '#ed7197', '#7167f5'],
+      'circle-radius': ['case', ['get', 'selected'], 10, 7],
+      'circle-stroke-color': '#ffffff',
+      'circle-stroke-width': 2.5,
+      'circle-opacity': 0.96,
+    },
+  });
+  if (!map.getLayer('destination-point-labels')) map.addLayer({
+    id: 'destination-point-labels',
+    type: 'symbol',
+    source: 'destination-cities',
+    filter: ['!', ['has', 'point_count']],
+    minzoom: 5,
+    layout: {
+      'text-field': ['get', 'name'],
+      'text-size': 11,
+      'text-offset': [0, 1.35],
+      'text-font': ['Open Sans Semibold', 'Arial Unicode MS Regular'],
+      'text-allow-overlap': false,
+    },
+    paint: {
+      'text-color': style === 'dark' ? '#ffffff' : '#263248',
+      'text-halo-color': style === 'dark' ? '#253044' : '#ffffff',
+      'text-halo-width': 1.5,
+    },
+  });
+  map.setPaintProperty('destination-point-labels', 'text-color', style === 'dark' ? '#ffffff' : '#263248');
+  map.setPaintProperty('destination-point-labels', 'text-halo-color', style === 'dark' ? '#253044' : '#ffffff');
 }

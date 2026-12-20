@@ -78,7 +78,7 @@ export function DestinationExplorer() {
         <div className="explorer-map-panel">
           <span className="eyebrow">EUROPE EXPLORER</span>
           <h1>Unde te poartă cheful?</h1>
-          <p>Explorează orașe noi, direct pe hartă.</p>
+          <p>Apasă grupurile numerotate pentru a descoperi orașele.</p>
           <label className="map-search">
             <span aria-hidden="true">⌕</span>
             <input

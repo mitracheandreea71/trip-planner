@@ -16,7 +16,7 @@ Use the `trip-planner-api` service from `render.yaml`, or create a Node web serv
 - Health check: `/api/health`
 - Environment: `NODE_ENV=production`, `DATABASE_URL`, a strong `JWT_SECRET`, and `FRONTEND_URL` set to the exact public web origin.
 
-`db:deploy` applies checked-in Prisma migrations at service start. Seed reference data separately with `npm run db:seed` after the first migration.
+`db:deploy` applies checked-in Prisma migrations at service start, including the shared European destination catalog used by map pins. Seed sample climate and attraction data separately with `npm run db:seed` after the first migration.
 
 ## 3. Create the web service
 
