@@ -92,7 +92,7 @@ export function DestinationExplorer() {
               <span aria-hidden="true">{mapPanelExpanded ? '−' : '+'}</span>
             </button>
             {mapPanelExpanded && <>
-              <span className="eyebrow">EUROPE EXPLORER</span>
+              <span className="eyebrow">EXPLORARE EUROPA</span>
               <h1>Unde te poartă cheful?</h1>
               <p>Apasă grupurile numerotate pentru a descoperi orașele.</p>
               <label className="map-search">

@@ -56,7 +56,7 @@ export function ThemeSelector() {
         aria-pressed={theme === 'light'}
         onClick={() => chooseTheme('light')}
       >
-        <span aria-hidden="true">☼</span> Light
+        <span aria-hidden="true">☼</span> Deschis
       </button>
       <button
         className={`theme-option${theme === 'dark' ? ' active' : ''}`}
@@ -64,7 +64,7 @@ export function ThemeSelector() {
         aria-pressed={theme === 'dark'}
         onClick={() => chooseTheme('dark')}
       >
-        <span aria-hidden="true">☾</span> Dark
+        <span aria-hidden="true">☾</span> Întunecat
       </button>
     </div>
   );

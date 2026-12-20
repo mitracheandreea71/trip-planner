@@ -117,7 +117,7 @@ export default function AdminPage() {
       <Header />
       <main className={styles.page}>
         <div className={styles.container}>
-          <span className={styles.eyebrow}>TRIP PLANNER · ADMIN</span>
+          <span className={styles.eyebrow}>TRIP PLANNER · ADMINISTRATOR</span>
           <h1 className={styles.title}>Cereri de înregistrare</h1>
           <p className={styles.intro}>Aprobă cererile pentru a crea conturile utilizatorilor.</p>
 

@@ -320,7 +320,7 @@ async function fetchCommonsPhotos(query: string, signal: AbortSignal): Promise<C
       description: plainText(image.extmetadata?.ImageDescription?.value)
         || (file.title ?? file.key!).replace(/^File:/i, '').replace(/[_-]+/g, ' ').replace(/\.[a-z0-9]{2,5}$/i, ''),
       descriptionUrl: image.descriptionurl ?? `https://commons.wikimedia.org/wiki/${encodeURIComponent(file.key!)}`,
-      creator: plainText(image.extmetadata?.Artist?.value) || 'Contributor Wikimedia Commons',
+      creator: plainText(image.extmetadata?.Artist?.value) || 'Contribuitor Wikimedia Commons',
       license: plainText(image.extmetadata?.LicenseShortName?.value) || 'Licență Commons',
     }];
   });
