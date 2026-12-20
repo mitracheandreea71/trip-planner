@@ -13,3 +13,12 @@ export class UsersController {
   @Post() add(@Body() dto: FavoriteDto, @Req() req: Request & { user: { sub: string } }) { return this.users.addFavorite(req.user.sub, dto.cityId); }
   @Delete() remove(@Query('cityId') cityId: string, @Req() req: Request & { user: { sub: string } }) { return this.users.removeFavorite(req.user.sub, cityId); }
 }
+
+@Controller('users/me/visited')
+@UseGuards(JwtAuthGuard)
+export class VisitedCitiesController {
+  constructor(private readonly users: UsersService) {}
+  @Get() list(@Req() req: Request & { user: { sub: string } }) { return this.users.visitedCities(req.user.sub); }
+  @Post() add(@Body() dto: FavoriteDto, @Req() req: Request & { user: { sub: string } }) { return this.users.addVisitedCity(req.user.sub, dto.cityId); }
+  @Delete() remove(@Query('cityId') cityId: string, @Req() req: Request & { user: { sub: string } }) { return this.users.removeVisitedCity(req.user.sub, cityId); }
+}

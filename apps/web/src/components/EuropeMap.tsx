@@ -16,16 +16,18 @@ type EuropeMapProps = {
   cities: City[];
   mapStyle: EuropeMapStyle;
   selectedCityId: string | null;
+  visitedCityIds: Set<string>;
   onSelectCity: (cityId: string) => void;
   recenterVersion: number;
 };
 
-export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCity, recenterVersion }: EuropeMapProps) {
+export default function EuropeMap({ cities, mapStyle, selectedCityId, visitedCityIds, onSelectCity, recenterVersion }: EuropeMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('mapbox-gl').Map | null>(null);
   const onSelectCityRef = useRef(onSelectCity);
   const citiesRef = useRef(cities);
   const selectedCityIdRef = useRef(selectedCityId);
+  const visitedCityIdsRef = useRef(visitedCityIds);
   const mapStyleRef = useRef(mapStyle);
   const activeMapStyle = useRef<EuropeMapStyle>('light');
   const [mapReady, setMapReady] = useState(false);
@@ -34,13 +36,14 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
     onSelectCityRef.current = onSelectCity;
     citiesRef.current = cities;
     selectedCityIdRef.current = selectedCityId;
+    visitedCityIdsRef.current = visitedCityIds;
     mapStyleRef.current = mapStyle;
 
     const source = mapRef.current?.getSource('destination-cities');
     if (source?.type === 'geojson') {
-      source.setData(getCityFeatures(cities, selectedCityId));
+      source.setData(getCityFeatures(cities, selectedCityId, visitedCityIds));
     }
-  }, [cities, mapStyle, onSelectCity, selectedCityId]);
+  }, [cities, mapStyle, onSelectCity, selectedCityId, visitedCityIds]);
 
   useEffect(() => {
     const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -93,7 +96,7 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
 
       map.on('style.load', () => {
         if (cancelled) return;
-        addDestinationLayers(map, citiesRef.current, selectedCityIdRef.current, mapStyleRef.current);
+        addDestinationLayers(map, citiesRef.current, selectedCityIdRef.current, visitedCityIdsRef.current, mapStyleRef.current);
         map.off('click', 'destination-clusters', handleClusterClick);
         map.off('click', 'destination-points', handleCityClick);
         map.off('mouseenter', 'destination-clusters', setPointerCursor);
@@ -151,7 +154,7 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
   );
 }
 
-function getCityFeatures(cities: City[], selectedCityId: string | null) {
+function getCityFeatures(cities: City[], selectedCityId: string | null, visitedCityIds: Set<string>) {
   return {
     type: 'FeatureCollection' as const,
     features: cities.map((city) => ({
@@ -165,6 +168,7 @@ function getCityFeatures(cities: City[], selectedCityId: string | null) {
         cityId: city.id,
         name: city.name,
         selected: city.id === selectedCityId,
+        visited: visitedCityIds.has(city.id),
       },
     })),
   };
@@ -174,22 +178,24 @@ function addDestinationLayers(
   map: import('mapbox-gl').Map,
   cities: City[],
   selectedCityId: string | null,
+  visitedCityIds: Set<string>,
   style: EuropeMapStyle,
 ) {
   addDestinationPinImage(map, 'destination-pin', '#7668f5', '#4b8ff5');
   addDestinationPinImage(map, 'destination-pin-selected', '#ed7197', '#f4a261');
+  addDestinationPinImage(map, 'destination-pin-visited', '#ff4b55', '#c91f3a');
 
   const source = map.getSource('destination-cities');
   if (!source) {
     map.addSource('destination-cities', {
       type: 'geojson',
-      data: getCityFeatures(cities, selectedCityId),
+      data: getCityFeatures(cities, selectedCityId, visitedCityIds),
       cluster: true,
       clusterMaxZoom: 6,
       clusterRadius: 46,
     });
   } else if (source.type === 'geojson') {
-    source.setData(getCityFeatures(cities, selectedCityId));
+    source.setData(getCityFeatures(cities, selectedCityId, visitedCityIds));
   }
 
   if (!map.getLayer('destination-clusters')) map.addLayer({
@@ -223,7 +229,7 @@ function addDestinationLayers(
     source: 'destination-cities',
     filter: ['!', ['has', 'point_count']],
     layout: {
-      'icon-image': ['case', ['get', 'selected'], 'destination-pin-selected', 'destination-pin'],
+      'icon-image': ['case', ['get', 'visited'], 'destination-pin-visited', ['get', 'selected'], 'destination-pin-selected', 'destination-pin'],
       'icon-size': ['case', ['get', 'selected'], 0.9, 0.78],
       'icon-anchor': 'bottom',
       'icon-allow-overlap': true,

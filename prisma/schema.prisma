@@ -60,6 +60,7 @@ model User {
   updatedAt    DateTime           @updatedAt @map("updated_at")
   trips        Trip[]
   favorites    Favorite[]
+  visitedCities VisitedCity[]
   @@map("users")
 }
 
@@ -110,6 +111,7 @@ model City {
   routesTo         TransportRoute[]   @relation("RouteDestination")
   tripDestinations TripDestination[]
   favorites        Favorite[]
+  visitedBy        VisitedCity[]
   @@index([countryId])
   @@map("cities")
 }
@@ -261,6 +263,18 @@ model Favorite {
   createdAt DateTime @default(now()) @map("created_at")
   @@unique([userId, cityId])
   @@map("favorites")
+}
+
+model VisitedCity {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cityId    String   @map("city_id")
+  city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  visitedAt DateTime @default(now()) @map("visited_at")
+
+  @@unique([userId, cityId])
+  @@map("visited_cities")
 }
 
 model PriceObservation {

@@ -1215,6 +1215,40 @@ html {
   color: var(--ink);
 }
 
+.city-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.visited-toggle {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font: 600 16px var(--sans);
+  cursor: pointer;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.visited-toggle:hover {
+  border-color: #ef4959;
+  color: #d82c43;
+  transform: translateY(-1px);
+}
+
+.visited-toggle.visited {
+  border-color: #e7364c;
+  background: #e7364c;
+  color: white;
+  box-shadow: 0 3px 11px rgb(231 54 76 / 28%);
+}
+
 .city-meta {
   border-color: var(--line);
 }
@@ -1865,6 +1899,33 @@ footer:not(.home-footer):not(.auth-footer) {
   margin: 8px 0 0;
   color: var(--muted);
   font: 12px/1.6 var(--sans);
+}
+
+.destination-visited-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0 20px 12px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font: 500 10px var(--sans);
+  cursor: pointer;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+.destination-visited-toggle > span {
+  color: #e7364c;
+  font-size: 15px;
+}
+
+.destination-visited-toggle.visited {
+  border-color: #e7364c;
+  background: color-mix(in srgb, #e7364c 10%, var(--surface-raised));
+  color: var(--ink);
 }
 
 .destination-detail-photo {

@@ -10,6 +10,7 @@ import { Skeleton } from './Skeleton';
 export function DestinationExplorer() {
   const [cities, setCities] = useState<City[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [visitedCityIds, setVisitedCityIds] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [vacationStart, setVacationStart] = useState('');
   const [vacationEnd, setVacationEnd] = useState('');
@@ -49,6 +50,12 @@ export function DestinationExplorer() {
     api<{ items: { cityId: string }[] }>('/users/me/favorites')
       .then((data) => {
         if (active) setFavorites(new Set(data.items.map((item) => item.cityId)));
+      })
+      .catch(() => undefined);
+
+    api<{ items: { cityId: string }[] }>('/users/me/visited')
+      .then((data) => {
+        if (active) setVisitedCityIds(new Set(data.items.map((item) => item.cityId)));
       })
       .catch(() => undefined);
 
@@ -98,6 +105,25 @@ export function DestinationExplorer() {
     }
   }
 
+  async function toggleVisited(cityId: string) {
+    const wasVisited = visitedCityIds.has(cityId);
+    try {
+      if (wasVisited) {
+        await api(`/users/me/visited?cityId=${encodeURIComponent(cityId)}`, { method: 'DELETE' });
+        setVisitedCityIds((previous) => {
+          const next = new Set(previous);
+          next.delete(cityId);
+          return next;
+        });
+      } else {
+        await api('/users/me/visited', { method: 'POST', body: JSON.stringify({ cityId }) });
+        setVisitedCityIds((previous) => new Set(previous).add(cityId));
+      }
+    } catch {
+      setError('Nu s-a putut actualiza lista orașelor vizitate.');
+    }
+  }
+
   const filtered = useMemo(() => {
     const search = query.trim().toLocaleLowerCase('ro');
     return cities.filter((city) => {
@@ -117,11 +143,17 @@ export function DestinationExplorer() {
           cities={mapCities}
           mapStyle={mapStyle}
           selectedCityId={selectedCityId}
+          visitedCityIds={visitedCityIds}
           onSelectCity={setSelectedCityId}
           recenterVersion={recenterVersion}
         />
         {selectedCity ? (
-          <DestinationDetailPanel city={selectedCity} onClose={() => setSelectedCityId(null)} />
+          <DestinationDetailPanel
+            city={selectedCity}
+            visited={visitedCityIds.has(selectedCity.id)}
+            onToggleVisited={() => toggleVisited(selectedCity.id)}
+            onClose={() => setSelectedCityId(null)}
+          />
         ) : (
           <div className={`explorer-map-panel${mapPanelExpanded ? '' : ' collapsed'}`}>
             <button
@@ -244,15 +276,27 @@ export function DestinationExplorer() {
                     <h2>{city.name}</h2>
                     <div className="city-country">{city.country.nameRo}</div>
                   </div>
-                  <button
-                    className={`heart${favorites.has(city.id) ? ' saved' : ''}`}
-                    type="button"
-                    aria-label={favorites.has(city.id) ? `Elimină ${city.name} din favorite` : `Adaugă ${city.name} la favorite`}
-                    aria-pressed={favorites.has(city.id)}
-                    onClick={() => toggleFavorite(city.id)}
-                  >
-                    {favorites.has(city.id) ? '♥' : '♡'}
-                  </button>
+                  <div className="city-actions">
+                    <button
+                      className={`visited-toggle${visitedCityIds.has(city.id) ? ' visited' : ''}`}
+                      type="button"
+                      aria-label={visitedCityIds.has(city.id) ? `Marchează ${city.name} ca nevizitat` : `Marchează ${city.name} ca vizitat`}
+                      aria-pressed={visitedCityIds.has(city.id)}
+                      onClick={() => toggleVisited(city.id)}
+                      title={visitedCityIds.has(city.id) ? 'Oraș vizitat' : 'Marchează ca vizitat'}
+                    >
+                      ✓
+                    </button>
+                    <button
+                      className={`heart${favorites.has(city.id) ? ' saved' : ''}`}
+                      type="button"
+                      aria-label={favorites.has(city.id) ? `Elimină ${city.name} din favorite` : `Adaugă ${city.name} la favorite`}
+                      aria-pressed={favorites.has(city.id)}
+                      onClick={() => toggleFavorite(city.id)}
+                    >
+                      {favorites.has(city.id) ? '♥' : '♡'}
+                    </button>
+                  </div>
                 </div>
                 <p className="city-description">{city.shortDescription}</p>
                 <div className="city-meta">

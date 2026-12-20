@@ -75,6 +75,8 @@ type CommonsImageInfoResponse = {
 
 type DestinationDetailPanelProps = {
   city: City;
+  visited: boolean;
+  onToggleVisited: () => void;
   onClose: () => void;
 };
 
@@ -361,7 +363,7 @@ function getCrowdDescription(level: number) {
   return 'ridicată';
 }
 
-export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanelProps) {
+export function DestinationDetailPanel({ city, visited, onToggleVisited, onClose }: DestinationDetailPanelProps) {
   const [details, setDetails] = useState<CityDetails | null>(null);
   const [bestTime, setBestTime] = useState<BestTimeResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -524,6 +526,17 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
         <h2>{selectedAttraction?.name ?? city.name}</h2>
         {!selectedAttraction && <p>{city.shortDescription}</p>}
       </div>
+      {!selectedAttraction && (
+        <button
+          className={`destination-visited-toggle${visited ? ' visited' : ''}`}
+          type="button"
+          aria-pressed={visited}
+          onClick={onToggleVisited}
+        >
+          <span aria-hidden="true">✓</span>
+          {visited ? 'Oraș marcat ca vizitat' : 'Marchează orașul ca vizitat'}
+        </button>
+      )}
 
       <div className={`destination-detail-photo${photoLoading ? ' is-loading' : ''}`}>
         {currentPhoto ? (
