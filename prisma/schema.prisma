@@ -98,6 +98,9 @@ model City {
   travelStyles     TravelStyle[]      @default([]) @map("travel_styles")
   estimatedDailyEur Int               @default(90) @map("estimated_daily_eur")
   shortDescription String             @db.VarChar(500) @map("short_description")
+  photoUrl         String?             @map("photo_url")
+  photoSourceUrl   String?             @map("photo_source_url")
+  attractionsEnrichedAt DateTime?      @map("attractions_enriched_at")
   climateProfiles  ClimateProfile[]
   attractions      Attraction[]
   accommodationAreas AccommodationArea[]
@@ -122,6 +125,9 @@ model Attraction {
   priceEur    Float?              @map("price_eur")
   latitude    Float?
   longitude   Float?
+  sourceUrl   String?             @map("source_url")
+  photoUrl    String?             @map("photo_url")
+  photoSourceUrl String?          @map("photo_source_url")
   tripStops   TripStop[]
   @@index([cityId, category])
   @@map("attractions")

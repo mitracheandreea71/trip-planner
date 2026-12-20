@@ -9,10 +9,16 @@ type Attraction = {
   description: string | null;
   category: string;
   visitHours: number;
+  sourceUrl?: string | null;
+  photoUrl?: string | null;
+  photoSourceUrl?: string | null;
 };
 
 type CityDetails = {
   attractions: Attraction[];
+  photoUrl?: string | null;
+  photoSourceUrl?: string | null;
+  attractionsEnrichmentError?: string;
 };
 
 type BestTimeMonth = {
@@ -37,6 +43,7 @@ type CommonsPhoto = {
   descriptionUrl: string;
   creator: string;
   license: string;
+  sourceType?: 'wikipedia';
 };
 
 type CommonsSearchResult = {
@@ -79,13 +86,19 @@ function isAttraction(value: unknown): value is Attraction {
     && typeof value.name === 'string'
     && (typeof value.description === 'string' || value.description === null)
     && typeof value.category === 'string'
-    && typeof value.visitHours === 'number';
+    && typeof value.visitHours === 'number'
+    && (value.sourceUrl === undefined || value.sourceUrl === null || typeof value.sourceUrl === 'string')
+    && (value.photoUrl === undefined || value.photoUrl === null || typeof value.photoUrl === 'string')
+    && (value.photoSourceUrl === undefined || value.photoSourceUrl === null || typeof value.photoSourceUrl === 'string');
 }
 
 function isCityDetails(value: unknown): value is CityDetails {
   return isObjectRecord(value)
     && Array.isArray(value.attractions)
-    && value.attractions.every(isAttraction);
+    && value.attractions.every(isAttraction)
+    && (value.photoUrl === undefined || value.photoUrl === null || typeof value.photoUrl === 'string')
+    && (value.photoSourceUrl === undefined || value.photoSourceUrl === null || typeof value.photoSourceUrl === 'string')
+    && (value.attractionsEnrichmentError === undefined || typeof value.attractionsEnrichmentError === 'string');
 }
 
 function isBestTimeMonth(value: unknown): value is BestTimeMonth {
@@ -172,7 +185,7 @@ const citySearchNames: Record<string, string> = {
   'guimaraes': 'Guimarães Portugal',
   'lagos': 'Lagos Portugal',
   'ptuj': 'Ptuj Slovenia',
-  'salamanca': 'Salamanca Spain',
+  'salamanca': 'Salamanca',
   'segovia': 'Segovia Spain',
   'goteborg': 'Gothenburg Sweden',
   'uppsala': 'Uppsala Sweden',
@@ -184,6 +197,17 @@ const citySearchNames: Record<string, string> = {
   'goreme': 'Göreme Cappadocia Turkey',
   'edirne': 'Edirne Turkey',
   'mardin': 'Mardin Turkey',
+};
+
+const countrySearchNames: Record<string, string> = {
+  AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria',
+  CH: 'Switzerland', CZ: 'Czechia', DE: 'Germany', DK: 'Denmark', EE: 'Estonia',
+  ES: 'Spain', FI: 'Finland', FR: 'France', GB: 'United Kingdom', GR: 'Greece',
+  HR: 'Croatia', HU: 'Hungary', IE: 'Ireland', IS: 'Iceland', IT: 'Italy',
+  LT: 'Lithuania', LU: 'Luxembourg', LV: 'Latvia', ME: 'Montenegro',
+  MK: 'North Macedonia', MT: 'Malta', NL: 'Netherlands', NO: 'Norway',
+  PL: 'Poland', PT: 'Portugal', RO: 'Romania', RS: 'Serbia', SE: 'Sweden',
+  SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey',
 };
 
 const attractionSearchNames: Record<string, string> = {
@@ -259,6 +283,7 @@ async function fetchCommonsPhotos(query: string, signal: AbortSignal): Promise<C
   const searchUrl = new URL('https://commons.wikimedia.org/w/rest.php/v1/search/page');
   searchUrl.searchParams.set('q', query);
   searchUrl.searchParams.set('limit', '12');
+  searchUrl.searchParams.set('origin', '*');
 
   const searchResponse = await fetch(searchUrl, { signal });
   if (!searchResponse.ok) throw new Error('Fotografia nu este disponibilă momentan.');
@@ -295,26 +320,40 @@ async function fetchCommonsPhotos(query: string, signal: AbortSignal): Promise<C
       license: plainText(image.extmetadata?.LicenseShortName?.value) || 'Licență Commons',
     }];
   });
-  const seenCreators = new Set<string>();
-  return photos.filter((item) => {
-    const creator = item.creator === 'Contributor Wikimedia Commons'
-      ? item.title
-      : item.creator.toLocaleLowerCase();
-    if (seenCreators.has(creator)) return false;
-    seenCreators.add(creator);
-    return true;
-  }).slice(0, 3);
+  return photos.slice(0, 3);
+}
+
+function getAttractionReason(category: string, cityName: string) {
+  switch (category) {
+    case 'MUSEUM':
+      return `Merită vizitat pentru colecțiile și poveștile care dau context istoriei și culturii din ${cityName}.`;
+    case 'NATURE':
+      return `Merită vizitat pentru peisaj, aer liber și o pauză de la ritmul centrului din ${cityName}.`;
+    case 'NEIGHBORHOOD':
+      return `Merită explorat pe jos pentru atmosfera locală și detaliile pe care le descoperi la fiecare pas în ${cityName}.`;
+    case 'FOOD':
+      return `Merită vizitat pentru gusturile și tradițiile culinare specifice zonei din ${cityName}.`;
+    default:
+      return `Merită vizitat pentru arhitectura și istoria care fac din acest loc un reper al orașului ${cityName}.`;
+  }
+}
+
+function wikipediaFallbackPhoto(title: string, photoUrl?: string | null, sourceUrl?: string | null): CommonsPhoto | null {
+  if (!photoUrl || !sourceUrl) return null;
+  return {
+    src: photoUrl,
+    title,
+    descriptionUrl: sourceUrl,
+    creator: 'Wikipedia',
+    license: 'verifică licența imaginii',
+    sourceType: 'wikipedia',
+  };
 }
 
 function getCrowdDescription(level: number) {
   if (level <= 2) return 'redusă';
   if (level <= 3) return 'moderată';
   return 'ridicată';
-}
-
-function formatVisitHours(hours: number) {
-  const formattedHours = hours.toLocaleString('ro-RO', { maximumFractionDigits: 1 });
-  return `${formattedHours} ${hours === 1 ? 'oră' : 'ore'}`;
 }
 
 export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanelProps) {
@@ -353,7 +392,6 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
         if (!isBestTimeResponse(data)) throw new Error('Răspunsul recomandării sezoniere nu este valid.');
         return data;
       });
-
     Promise.allSettled([cityRequest, bestTimeRequest])
       .then(([cityResult, bestTimeResult]) => {
         if (cityResult.status === 'rejected') throw cityResult.reason;
@@ -377,13 +415,16 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
       });
 
     return () => controller.abort();
-  }, [city.slug]);
+  }, [city]);
 
   const selectedAttraction = details?.attractions.find((item) => item.id === selectedAttractionId) ?? null;
-  const searchCity = citySearchNames[city.slug] ?? `${city.name} ${city.country.nameRo}`;
+  const searchCity = citySearchNames[city.slug] ?? city.name;
+  const searchCountry = countrySearchNames[city.country.code] ?? city.country.code;
   const photoQuery = selectedAttraction
-    ? `${attractionSearchNames[selectedAttraction.name] ?? selectedAttraction.name} ${searchCity}`
-    : `${searchCity} city landmark`;
+    ? `${attractionSearchNames[selectedAttraction.name] ?? `${selectedAttraction.name} ${searchCity}`} ${searchCountry}`
+    : `${searchCity} ${searchCountry}`;
+  const fallbackPhotoUrl = selectedAttraction ? selectedAttraction.photoUrl : details?.photoUrl;
+  const fallbackPhotoSourceUrl = selectedAttraction ? selectedAttraction.photoSourceUrl : details?.photoSourceUrl;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -392,12 +433,28 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
     setPhotoError('');
     setFailedPhotoUrls(new Set());
 
+    const persistedPhoto = wikipediaFallbackPhoto(
+      selectedAttraction?.name ?? city.name,
+      fallbackPhotoUrl,
+      fallbackPhotoSourceUrl,
+    );
     fetchCommonsPhotos(photoQuery, controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setPhotos(result);
+        if (controller.signal.aborted) return;
+        if (result.length > 0) {
+          setPhotos(persistedPhoto
+            ? [persistedPhoto, ...result.filter((photo) => photo.src !== persistedPhoto.src)]
+            : result);
+        } else if (persistedPhoto) {
+          setPhotos([persistedPhoto]);
+        }
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
+        if (persistedPhoto) {
+          setPhotos([persistedPhoto]);
+          return;
+        }
         setPhotoError(error instanceof Error ? error.message : 'Fotografia nu este disponibilă momentan.');
       })
       .finally(() => {
@@ -405,15 +462,24 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
       });
 
     return () => controller.abort();
-  }, [photoQuery]);
+  }, [city.name, fallbackPhotoSourceUrl, fallbackPhotoUrl, photoQuery, selectedAttraction?.name]);
 
   const visiblePhotos = photos.filter((item) => !failedPhotoUrls.has(item.src));
 
   useEffect(() => {
     if (!photoLoading && photos.length > 0 && visiblePhotos.length === 0) {
-      setPhotoError('Fotografiile nu s-au putut încărca din Wikimedia Commons.');
+      const alreadyUsingFallback = photos.some((item) => item.sourceType === 'wikipedia');
+      const fallback = alreadyUsingFallback
+        ? null
+        : wikipediaFallbackPhoto(selectedAttraction?.name ?? city.name, fallbackPhotoUrl, fallbackPhotoSourceUrl);
+      if (fallback) {
+        setPhotos([fallback]);
+        setFailedPhotoUrls(new Set());
+      } else {
+        setPhotoError('Fotografiile nu s-au putut încărca din sursa Wikimedia.');
+      }
     }
-  }, [photoLoading, photos.length, visiblePhotos.length]);
+  }, [city.name, fallbackPhotoSourceUrl, fallbackPhotoUrl, photoLoading, photos, selectedAttraction?.name, visiblePhotos.length]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -459,7 +525,9 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
                   onError={() => setFailedPhotoUrls((previous) => new Set(previous).add(item.src))}
                 />
                 <a className="destination-photo-credit" href={item.descriptionUrl} target="_blank" rel="noreferrer">
-                  {item.creator} · {item.license} · Wikimedia Commons
+                  {item.sourceType === 'wikipedia'
+                    ? `${item.creator} · ${item.license}`
+                    : `${item.creator} · ${item.license} · Wikimedia Commons`}
                 </a>
               </div>
             ))}
@@ -479,17 +547,39 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
 
         {selectedAttraction ? (
           <>
-            <p className="destination-attraction-description">
-              {selectedAttraction.description || `Un reper de neratat în ${city.name}. Verifică programul actual înainte de vizită.`}
-            </p>
-            <p className="destination-visit-duration">⏱ Aproximativ {formatVisitHours(selectedAttraction.visitHours)} de vizită</p>
-            <BestTimeSection bestTime={bestTime} error={bestTimeError} />
+            <section className="destination-attraction-detail">
+              <div>
+                <span className="eyebrow">DESPRE OBIECTIV</span>
+                <h3>Ce poți vedea</h3>
+                <p>
+                  {selectedAttraction.description || `Descoperă ${selectedAttraction.name}, unul dintre locurile de interes din ${city.name}.`}
+                </p>
+              </div>
+              <div>
+                <h3>De ce merită vizitat</h3>
+                <p>{getAttractionReason(selectedAttraction.category, city.name)}</p>
+              </div>
+              {selectedAttraction.sourceUrl && (
+                <a className="destination-attraction-source" href={selectedAttraction.sourceUrl} target="_blank" rel="noreferrer">
+                  Sursă și detalii suplimentare: Wikipedia (CC BY-SA) →
+                </a>
+              )}
+            </section>
             <a className="destination-plan-link" href={`/plan-trip?city=${encodeURIComponent(city.slug)}`}>
               Planifică o călătorie aici <span aria-hidden="true">→</span>
             </a>
           </>
         ) : (
           <>
+            <section className="destination-stay-recommendation" aria-label="Durata recomandată a șederii">
+              <span className="eyebrow">CÂT SĂ STAI</span>
+              <strong>{city.recommendedDays} {city.recommendedDays === 1 ? 'zi' : 'zile'}</strong>
+              <p>Timp recomandat pentru a explora principalele locuri și a te bucura de atmosfera orașului.</p>
+            </section>
+            <BestTimeSection bestTime={bestTime} error={bestTimeError} />
+            {details?.attractionsEnrichmentError && (
+              <p className="destination-detail-message" role="status">{details.attractionsEnrichmentError}</p>
+            )}
             {!loading && details && details.attractions.length === 0 && (
               <p className="destination-detail-message">Nu există încă atracții recomandate pentru acest oraș.</p>
             )}
@@ -515,7 +605,7 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
                       </span>
                       <span className="destination-attraction-copy">
                         <strong>{attraction.name}</strong>
-                        <span>{attraction.description || 'Vezi fotografii și perioada recomandată pentru vizită.'}</span>
+                        <span>{attraction.description || 'Deschide pentru a afla ce poți vedea și de ce merită vizitat.'}</span>
                       </span>
                       <span className="destination-attraction-arrow" aria-hidden="true">→</span>
                     </button>
@@ -538,38 +628,84 @@ function BestTimeSection({ bestTime, error }: { bestTime: BestTimeResponse | nul
     return (
       <section className="destination-best-time">
         <span className="eyebrow">CÂND SĂ VIZITEZI</span>
-        <h3>Perioada potrivită</h3>
+        <h3>Perioadele cele mai frumoase</h3>
         <p>{error || 'Estimările sezoniere nu sunt disponibile momentan pentru această destinație.'}</p>
       </section>
     );
   }
 
-  const topMonth = bestTime.months[0];
+  const periods = getRecommendedPeriods(bestTime.months);
   return (
     <section className="destination-best-time">
       <span className="eyebrow">CÂND SĂ VIZITEZI</span>
-      <h3>Perioada potrivită</h3>
-      <p className="destination-best-time-summary">
-        {bestTime.months.map((month) => month.monthName).join(' · ')}
-      </p>
-      <p className="destination-best-time-reason">
-        {topMonth.monthName} este alegerea principală: aproximativ {Math.round(topMonth.averageTempC)}°C,
-        {' '}{Math.round(topMonth.sunshineHours)} ore de soare pe zi și {Math.round(topMonth.rainfallMm)} mm de precipitații.
-        {' '}Aglomerația estimată este {getCrowdDescription(topMonth.crowdLevel)}.
-      </p>
-      <div className="destination-season-metrics">
-        {bestTime.months.map((month) => (
-          <div className="destination-season-month" key={month.month}>
-            <strong>{month.monthName.slice(0, 3)}</strong>
-            <span>{Math.round(month.averageTempC)}°</span>
-            <small>{month.score}% potrivire</small>
-          </div>
-        ))}
+      <h3>Perioadele cele mai frumoase</h3>
+      <div className="destination-best-periods">
+        {periods.map((period) => {
+          const averageScore = Math.round(period.reduce((total, month) => total + month.score, 0) / period.length);
+          return (
+            <article className="destination-best-period" key={period.map((month) => month.month).join('-')}>
+              <strong>{formatMonthPeriod(period)}</strong>
+              <p>{explainPeriod(period)}</p>
+              <small>{averageScore}% potrivire estimată</small>
+            </article>
+          );
+        })}
       </div>
       <p className="destination-estimate-note">
-        Recomandare pentru oraș, calculată din {bestTime.basedOn}; vremea și aglomerația sunt estimări orientative, nu prognoze.
-        Verifică programul și zilele de închidere ale atracției înainte de vizită.
+        Recomandări pentru oraș, calculate din {bestTime.basedOn}. Sunt estimări orientative, nu prognoze meteo.
       </p>
     </section>
   );
+}
+
+function getRecommendedPeriods(months: BestTimeMonth[]) {
+  const orderedMonths = [...months].sort((a, b) => a.month - b.month);
+  const highestScore = Math.max(...orderedMonths.map((month) => month.score));
+  const threshold = Math.min(highestScore, Math.max(65, highestScore - 12));
+  const recommendedMonths = orderedMonths.filter((month) => month.score >= threshold);
+  const selectedMonths = recommendedMonths.length > 0
+    ? recommendedMonths
+    : [...orderedMonths].sort((a, b) => b.score - a.score).slice(0, 3).sort((a, b) => a.month - b.month);
+  const periods: BestTimeMonth[][] = [];
+
+  for (const month of selectedMonths) {
+    const currentPeriod = periods[periods.length - 1];
+    if (currentPeriod && currentPeriod[currentPeriod.length - 1].month === month.month - 1) {
+      currentPeriod.push(month);
+    } else {
+      periods.push([month]);
+    }
+  }
+
+  if (periods.length > 1 && periods[0][0].month === 1 && periods[periods.length - 1].at(-1)?.month === 12) {
+    const firstPeriod = periods.shift()!;
+    const lastPeriod = periods.pop()!;
+    periods.unshift([...lastPeriod, ...firstPeriod]);
+  }
+
+  return periods;
+}
+
+function formatMonthPeriod(period: BestTimeMonth[]) {
+  if (period.length === 1) return period[0].monthName;
+  return `${period[0].monthName} – ${period[period.length - 1].monthName}`;
+}
+
+function explainPeriod(period: BestTimeMonth[]) {
+  const average = (select: (month: BestTimeMonth) => number) => (
+    period.reduce((total, month) => total + select(month), 0) / period.length
+  );
+  const temperature = Math.round(average((month) => month.averageTempC));
+  const sunshine = Math.round(average((month) => month.sunshineHours));
+  const rainfall = Math.round(average((month) => month.rainfallMm));
+  const crowdLevel = Math.round(average((month) => month.crowdLevel));
+  const weatherReason = temperature >= 18 && temperature <= 25
+    ? 'temperaturi plăcute pentru plimbări'
+    : temperature > 25
+      ? 'vreme caldă, potrivită pentru activități în aer liber'
+      : 'vreme mai răcoroasă, bună pentru explorarea orașului';
+  const reasons = [weatherReason, `${sunshine} ore de soare pe zi`];
+  if (rainfall < 45) reasons.push('precipitații reduse');
+  reasons.push(`aglomerație ${getCrowdDescription(crowdLevel)}`);
+  return `În medie ${temperature}°C, ${reasons.join(', ')}.`;
 }

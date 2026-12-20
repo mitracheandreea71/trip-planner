@@ -1998,16 +1998,63 @@ footer:not(.home-footer):not(.auth-footer) {
   font-size: 16px;
 }
 
-.destination-attraction-description {
+.destination-stay-recommendation {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-raised));
+}
+
+.destination-stay-recommendation .eyebrow {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.destination-stay-recommendation strong {
+  color: var(--ink);
+  font: 600 19px 'Cormorant Garamond', Georgia, serif;
+}
+
+.destination-stay-recommendation p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font: 10px/1.5 var(--sans);
+}
+
+.destination-attraction-detail {
+  display: grid;
+  gap: 16px;
+}
+
+.destination-attraction-detail h3 {
+  margin: 5px 0 6px;
+  color: var(--ink);
+  font: 500 21px/1.05 'Cormorant Garamond', Georgia, serif;
+}
+
+.destination-attraction-detail p {
   margin: 0;
   color: var(--muted);
   font: 12px/1.65 var(--sans);
 }
 
-.destination-visit-duration {
-  margin: 10px 0 16px;
+.destination-attraction-source {
+  width: fit-content;
   color: var(--accent);
-  font: 600 10px var(--sans);
+  font: 10px/1.5 var(--sans);
+  text-decoration: none;
+}
+
+.destination-attraction-source:hover {
+  text-decoration: underline;
 }
 
 .destination-best-time {
@@ -2025,49 +2072,40 @@ footer:not(.home-footer):not(.auth-footer) {
   letter-spacing: 1.3px;
 }
 
-.destination-best-time-summary {
-  margin: 8px 0 5px;
-  color: var(--accent);
-  font: 600 12px/1.5 var(--sans);
-}
-
-.destination-best-time-reason,
-.destination-best-time > p:not(.destination-best-time-summary):not(.destination-estimate-note) {
+.destination-best-time > p:not(.destination-estimate-note) {
   margin: 0;
   color: var(--muted);
   font: 10px/1.6 var(--sans);
 }
 
-.destination-season-metrics {
+.destination-best-periods {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
-.destination-season-month {
+.destination-best-period {
   display: grid;
-  justify-items: center;
-  gap: 3px;
-  padding: 9px 5px;
+  gap: 5px;
+  padding: 10px 11px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--surface-raised);
 }
 
-.destination-season-month strong {
-  color: var(--muted);
-  font: 700 9px var(--sans);
-  text-transform: uppercase;
-}
-
-.destination-season-month > span {
-  color: var(--ink);
-  font: 600 18px 'Cormorant Garamond', Georgia, serif;
-}
-
-.destination-season-month small {
+.destination-best-period strong {
   color: var(--accent);
+  font: 600 12px/1.3 var(--sans);
+}
+
+.destination-best-period p {
+  margin: 0;
+  color: var(--muted);
+  font: 10px/1.5 var(--sans);
+}
+
+.destination-best-period small {
+  color: var(--muted);
   font: 9px var(--sans);
 }
 
