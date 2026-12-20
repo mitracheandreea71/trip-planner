@@ -1709,33 +1709,392 @@ footer:not(.home-footer):not(.auth-footer) {
   color: var(--ink);
 }
 
-.map-popup {
+.destination-detail-panel {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  width: min(440px, calc(100% - 40px));
+  flex-direction: column;
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface-glass) 96%, transparent);
+  box-shadow: 0 24px 80px rgb(22 34 61 / 24%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  scrollbar-width: thin;
+}
+
+.destination-detail-toolbar {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 0;
+}
+
+.destination-detail-toolbar .eyebrow,
+.destination-detail-country,
+.destination-section-heading > span {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.destination-detail-close {
   display: grid;
-  gap: 5px;
-  min-width: 170px;
-  color: #263248;
-  font-family: var(--sans);
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
 }
 
-.map-popup strong {
-  font-size: 15px;
+.destination-detail-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
-.map-popup span {
-  color: #68738a;
-  font-size: 11px;
+.destination-detail-back {
+  padding: 7px 10px 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 600 12px var(--sans);
+  cursor: pointer;
 }
 
-.map-popup a {
-  margin-top: 5px;
-  color: #5d62df;
-  font-size: 11px;
-  font-weight: 600;
+.destination-detail-back span {
+  margin-right: 5px;
+}
+
+.destination-detail-heading {
+  padding: 8px 20px 16px;
+}
+
+.destination-detail-heading h2 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font: 500 clamp(30px, 3vw, 39px)/1 'Cormorant Garamond', Georgia, serif;
+}
+
+.destination-detail-heading p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 12px/1.6 var(--sans);
+}
+
+.destination-detail-photo {
+  position: relative;
+  height: clamp(170px, 25vh, 230px);
+  flex: 0 0 auto;
+  overflow: hidden;
+  margin: 0 16px;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 75% 26%, rgb(245 201 147 / 60%), transparent 29%),
+    linear-gradient(135deg, #25385d, #6a688c 55%, #c28177);
+}
+
+.destination-detail-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: adventure-arrive .35s ease both;
+}
+
+.destination-photo-gallery {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.destination-photo-gallery.single {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.destination-photo-gallery.two .destination-gallery-image:nth-child(2) {
+  grid-row: span 2;
+}
+
+.destination-gallery-image {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.destination-gallery-image.primary {
+  grid-row: span 2;
+}
+
+.destination-photo-gallery.single .destination-gallery-image.primary {
+  grid-row: auto;
+}
+
+.destination-detail-photo.is-loading .destination-photo-placeholder > span:first-child {
+  display: inline-block;
+  animation: favorite-pop 1s ease-in-out infinite;
+}
+
+.destination-photo-placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: rgb(255 255 255 / 90%);
+  font: 11px var(--sans);
+}
+
+.destination-photo-placeholder > span:first-child {
+  color: #ffe1b3;
+  font-size: 30px;
+}
+
+.destination-photo-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  overflow: hidden;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgb(18 24 40 / 72%);
+  color: white;
+  font: 9px/1.4 var(--sans);
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.map-popup a:hover {
+.destination-photo-credit:hover {
+  background: rgb(18 24 40 / 88%);
   text-decoration: underline;
+}
+
+.destination-photo-error {
+  margin: 7px 20px 0;
+  color: var(--muted);
+  font: 10px/1.5 var(--sans);
+}
+
+.destination-detail-content {
+  padding: 17px 18px 20px;
+}
+
+.destination-detail-message,
+.destination-detail-error {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font: 12px/1.55 var(--sans);
+}
+
+.destination-detail-error {
+  color: #c24e64;
+}
+
+.destination-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+
+.destination-section-heading h3,
+.destination-best-time h3 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font: 500 23px/1.05 'Cormorant Garamond', Georgia, serif;
+}
+
+.destination-section-heading > span {
+  padding-bottom: 3px;
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.destination-attraction-list {
+  display: grid;
+  gap: 8px;
+}
+
+.destination-attraction-card {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 35px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-raised) 85%, transparent);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+
+.destination-attraction-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--surface-raised);
+}
+
+.destination-attraction-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface-soft));
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.destination-attraction-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.destination-attraction-copy strong {
+  overflow: hidden;
+  color: var(--ink);
+  font: 600 11px/1.3 var(--sans);
+  text-overflow: ellipsis;
+}
+
+.destination-attraction-copy > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font: 10px/1.4 var(--sans);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.destination-attraction-arrow {
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.destination-attraction-description {
+  margin: 0;
+  color: var(--muted);
+  font: 12px/1.65 var(--sans);
+}
+
+.destination-visit-duration {
+  margin: 10px 0 16px;
+  color: var(--accent);
+  font: 600 10px var(--sans);
+}
+
+.destination-best-time {
+  margin-top: 18px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--surface-soft) 85%, transparent);
+}
+
+.destination-best-time > .eyebrow {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.destination-best-time-summary {
+  margin: 8px 0 5px;
+  color: var(--accent);
+  font: 600 12px/1.5 var(--sans);
+}
+
+.destination-best-time-reason,
+.destination-best-time > p:not(.destination-best-time-summary):not(.destination-estimate-note) {
+  margin: 0;
+  color: var(--muted);
+  font: 10px/1.6 var(--sans);
+}
+
+.destination-season-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.destination-season-month {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 9px 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+}
+
+.destination-season-month strong {
+  color: var(--muted);
+  font: 700 9px var(--sans);
+  text-transform: uppercase;
+}
+
+.destination-season-month > span {
+  color: var(--ink);
+  font: 600 18px 'Cormorant Garamond', Georgia, serif;
+}
+
+.destination-season-month small {
+  color: var(--accent);
+  font: 9px var(--sans);
+}
+
+.destination-estimate-note {
+  margin: 11px 0 0;
+  color: var(--muted);
+  font: 9px/1.5 var(--sans);
+}
+
+.destination-plan-link {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 17px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font: 600 11px var(--sans);
+  text-decoration: none;
+  transition: filter .2s ease, transform .2s ease;
+}
+
+.destination-plan-link:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
 }
 
 .explore-page .mapboxgl-ctrl-group {
@@ -1782,6 +2141,20 @@ footer:not(.home-footer):not(.auth-footer) {
 
   .explorer-map-panel h1 {
     font-size: 36px;
+  }
+
+  .destination-detail-panel {
+    top: auto;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: auto;
+    max-height: min(76svh, 660px);
+    border-radius: 17px;
+  }
+
+  .destination-detail-photo {
+    height: clamp(145px, 21vh, 195px);
   }
 
   .explore-page .mapboxgl-ctrl-top-right {

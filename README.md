@@ -26,6 +26,8 @@ render-deploy.md       configurarea Render + Clever Cloud
 - Recomandare de perioadă printr-un scor pentru temperatură, soare, ploaie, aglomerație și buget.
 - API-uri separate pentru zboruri, vreme, transferuri și transport. Căutarea zborurilor răspunde că furnizorul nu este configurat până la integrarea unei surse live.
 - Hartă Mapbox în Europe Explorer, activată printr-un public token limitat la originul frontendului.
+- Detalii pentru destinații și atracții, cu fotografii Wikimedia Commons atribuite creatorilor și recomandări sezoniere.
+- Destinațiile din România rămân disponibile în planner, dar nu afișează pinuri pe hartă.
 
 Datele de pornire pentru climă, tarife și transferuri sunt estimări demonstrative; nu sunt oferte actuale. Recomandarea sezonului este funcțională ca algoritm, însă calitatea ei depinde de înlocuirea acestor estimări cu date climatice și de preț provenite din surse documentate.
 

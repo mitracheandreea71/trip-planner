@@ -23,8 +23,6 @@ type EuropeMapProps = {
 export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCity, recenterVersion }: EuropeMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('mapbox-gl').Map | null>(null);
-  const mapboxRef = useRef<typeof import('mapbox-gl').default | null>(null);
-  const popupRef = useRef<import('mapbox-gl').Popup | null>(null);
   const onSelectCityRef = useRef(onSelectCity);
   const citiesRef = useRef(cities);
   const selectedCityIdRef = useRef(selectedCityId);
@@ -51,7 +49,6 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
     import('mapbox-gl').then(({ default: mapboxgl }) => {
       if (cancelled || !container.current) return;
       mapboxgl.accessToken = token;
-      mapboxRef.current = mapboxgl;
       const map = new mapboxgl.Map({
         container: container.current,
         style: mapStyles.light,
@@ -88,24 +85,7 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
         if (typeof cityId !== 'string') return;
         const city = citiesRef.current.find((item) => item.id === cityId);
         if (!city) return;
-
         onSelectCityRef.current(city.id);
-        const popupContent = document.createElement('div');
-        popupContent.className = 'map-popup';
-        const title = document.createElement('strong');
-        title.textContent = city.name;
-        const details = document.createElement('span');
-        details.textContent = `${city.country.nameRo} · ${city.recommendedDays} zile · €${city.estimatedDailyEur}/zi`;
-        const planLink = document.createElement('a');
-        planLink.href = `/plan-trip?city=${encodeURIComponent(city.slug)}`;
-        planLink.textContent = 'Planifică această călătorie →';
-        popupContent.append(title, details, planLink);
-
-        popupRef.current?.remove();
-        popupRef.current = new mapboxgl.Popup({ offset: 14, closeButton: true })
-          .setLngLat([city.longitude, city.latitude])
-          .setDOMContent(popupContent)
-          .addTo(map);
       };
 
       const setPointerCursor = () => { map.getCanvas().style.cursor = 'pointer'; };
@@ -135,11 +115,8 @@ export default function EuropeMap({ cities, mapStyle, selectedCityId, onSelectCi
 
     return () => {
       cancelled = true;
-      popupRef.current?.remove();
-      popupRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
-      mapboxRef.current = null;
     };
   }, []);
 
