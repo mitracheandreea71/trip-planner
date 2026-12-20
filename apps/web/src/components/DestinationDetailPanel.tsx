@@ -40,6 +40,7 @@ type BestTimeResponse = {
 type CommonsPhoto = {
   src: string;
   title: string;
+  description: string;
   descriptionUrl: string;
   creator: string;
   license: string;
@@ -65,6 +66,7 @@ type CommonsImageInfoResponse = {
         extmetadata?: {
           Artist?: { value?: string };
           LicenseShortName?: { value?: string };
+          ImageDescription?: { value?: string };
         };
       }>;
     }>;
@@ -315,6 +317,8 @@ async function fetchCommonsPhotos(query: string, signal: AbortSignal): Promise<C
     return [{
       src: image.thumburl ?? image.url!,
       title: file.title ?? file.key!,
+      description: plainText(image.extmetadata?.ImageDescription?.value)
+        || (file.title ?? file.key!).replace(/^File:/i, '').replace(/[_-]+/g, ' ').replace(/\.[a-z0-9]{2,5}$/i, ''),
       descriptionUrl: image.descriptionurl ?? `https://commons.wikimedia.org/wiki/${encodeURIComponent(file.key!)}`,
       creator: plainText(image.extmetadata?.Artist?.value) || 'Contributor Wikimedia Commons',
       license: plainText(image.extmetadata?.LicenseShortName?.value) || 'Licență Commons',
@@ -343,6 +347,7 @@ function wikipediaFallbackPhoto(title: string, photoUrl?: string | null, sourceU
   return {
     src: photoUrl,
     title,
+    description: `Fotografie asociată cu ${title}.`,
     descriptionUrl: sourceUrl,
     creator: 'Wikipedia',
     license: 'verifică licența imaginii',
@@ -364,6 +369,7 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
   const [bestTimeError, setBestTimeError] = useState('');
   const [selectedAttractionId, setSelectedAttractionId] = useState<string | null>(null);
   const [photos, setPhotos] = useState<CommonsPhoto[]>([]);
+  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [photoLoading, setPhotoLoading] = useState(false);
   const [photoError, setPhotoError] = useState('');
   const [failedPhotoUrls, setFailedPhotoUrls] = useState<Set<string>>(new Set());
@@ -429,6 +435,7 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
   useEffect(() => {
     const controller = new AbortController();
     setPhotos([]);
+    setCurrentPhotoIndex(0);
     setPhotoLoading(true);
     setPhotoError('');
     setFailedPhotoUrls(new Set());
@@ -465,6 +472,11 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
   }, [city.name, fallbackPhotoSourceUrl, fallbackPhotoUrl, photoQuery, selectedAttraction?.name]);
 
   const visiblePhotos = photos.filter((item) => !failedPhotoUrls.has(item.src));
+  const currentPhoto = visiblePhotos[Math.min(currentPhotoIndex, Math.max(visiblePhotos.length - 1, 0))];
+
+  useEffect(() => {
+    if (currentPhotoIndex >= visiblePhotos.length) setCurrentPhotoIndex(Math.max(visiblePhotos.length - 1, 0));
+  }, [currentPhotoIndex, visiblePhotos.length]);
 
   useEffect(() => {
     if (!photoLoading && photos.length > 0 && visiblePhotos.length === 0) {
@@ -514,23 +526,39 @@ export function DestinationDetailPanel({ city, onClose }: DestinationDetailPanel
       </div>
 
       <div className={`destination-detail-photo${photoLoading ? ' is-loading' : ''}`}>
-        {visiblePhotos.length > 0 ? (
-          <div className={`destination-photo-gallery${visiblePhotos.length === 1 ? ' single' : ''}${visiblePhotos.length === 2 ? ' two' : ''}`}>
-            {visiblePhotos.map((item, index) => (
-              <div className={`destination-gallery-image${index === 0 ? ' primary' : ''}`} key={item.src}>
-                <img
-                  src={item.src}
-                  alt={selectedAttraction?.name ?? `${city.name}, ${city.country.nameRo}`}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  onError={() => setFailedPhotoUrls((previous) => new Set(previous).add(item.src))}
-                />
-                <a className="destination-photo-credit" href={item.descriptionUrl} target="_blank" rel="noreferrer">
-                  {item.sourceType === 'wikipedia'
-                    ? `${item.creator} · ${item.license}`
-                    : `${item.creator} · ${item.license} · Wikimedia Commons`}
-                </a>
-              </div>
-            ))}
+        {currentPhoto ? (
+          <div className="destination-photo-slide" key={currentPhoto.src}>
+            <div className="destination-gallery-image">
+              <img
+                src={currentPhoto.src}
+                alt={currentPhoto.description}
+                loading="eager"
+                onError={() => setFailedPhotoUrls((previous) => new Set(previous).add(currentPhoto.src))}
+              />
+              {visiblePhotos.length > 1 && <>
+                <button
+                  className="destination-gallery-nav previous"
+                  type="button"
+                  aria-label="Fotografia anterioară"
+                  onClick={() => setCurrentPhotoIndex((index) => (index - 1 + visiblePhotos.length) % visiblePhotos.length)}
+                >‹</button>
+                <button
+                  className="destination-gallery-nav next"
+                  type="button"
+                  aria-label="Fotografia următoare"
+                  onClick={() => setCurrentPhotoIndex((index) => (index + 1) % visiblePhotos.length)}
+                >›</button>
+              </>}
+              <span className="destination-photo-counter">{currentPhotoIndex + 1} / {visiblePhotos.length}</span>
+            </div>
+            <div className="destination-photo-caption">
+              <p>{currentPhoto.description}</p>
+              <a href={currentPhoto.descriptionUrl} target="_blank" rel="noreferrer">
+                {currentPhoto.sourceType === 'wikipedia'
+                  ? `${currentPhoto.creator} · ${currentPhoto.license}`
+                  : `${currentPhoto.creator} · ${currentPhoto.license} · Wikimedia Commons`}
+              </a>
+            </div>
           </div>
         ) : (
           <div className="destination-photo-placeholder">
