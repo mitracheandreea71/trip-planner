@@ -11,8 +11,8 @@ export function DestinationExplorer() {
   const [cities, setCities] = useState<City[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [mapStyle, setMapStyle] = useState<EuropeMapStyle>('light');
+  const [mapPanelExpanded, setMapPanelExpanded] = useState(true);
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
   const [recenterVersion, setRecenterVersion] = useState(0);
   const [error, setError] = useState('');
@@ -62,9 +62,9 @@ export function DestinationExplorer() {
     const search = query.trim().toLocaleLowerCase('ro');
     return cities.filter((city) => {
       const matchesSearch = `${city.name} ${city.country.nameRo}`.toLocaleLowerCase('ro').includes(search);
-      return matchesSearch && (!favoritesOnly || favorites.has(city.id));
+      return matchesSearch;
     });
-  }, [cities, favorites, favoritesOnly, query]);
+  }, [cities, query]);
   const mapCities = useMemo(() => filtered.filter((city) => city.country.code !== 'RO'), [filtered]);
   const selectedCity = cities.find((city) => city.id === selectedCityId);
 
@@ -81,48 +81,51 @@ export function DestinationExplorer() {
         {selectedCity ? (
           <DestinationDetailPanel city={selectedCity} onClose={() => setSelectedCityId(null)} />
         ) : (
-          <div className="explorer-map-panel">
-            <span className="eyebrow">EUROPE EXPLORER</span>
-            <h1>Unde te poartă cheful?</h1>
-            <p>Apasă grupurile numerotate pentru a descoperi orașele.</p>
-            <label className="map-search">
-              <span aria-hidden="true">⌕</span>
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Caută oraș sau țară"
-                aria-label="Caută oraș sau țară"
-              />
-              {query && <button type="button" onClick={() => setQuery('')} aria-label="Șterge căutarea">×</button>}
-            </label>
-            <div className="map-explorer-actions">
-              <button
-                className={`map-favorites-filter${favoritesOnly ? ' active' : ''}`}
-                type="button"
-                aria-pressed={favoritesOnly}
-                onClick={() => setFavoritesOnly((value) => !value)}
-              >
-                <span aria-hidden="true">♡</span> Favorite
-              </button>
-              <span className="map-result-count">{mapCities.length} {mapCities.length === 1 ? 'pin pe hartă' : 'pinuri pe hartă'}</span>
-            </div>
-            <div className="map-style-picker" role="group" aria-label="Stilul hărții">
-              {([
-                ['light', 'Lumină'],
-                ['dark', 'Noapte'],
-                ['terrain', 'Relief'],
-              ] as const).map(([style, label]) => (
-                <button
-                  className={mapStyle === style ? 'active' : ''}
-                  type="button"
-                  key={style}
-                  aria-pressed={mapStyle === style}
-                  onClick={() => setMapStyle(style)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          <div className={`explorer-map-panel${mapPanelExpanded ? '' : ' collapsed'}`}>
+            <button
+              className="map-panel-toggle"
+              type="button"
+              aria-expanded={mapPanelExpanded}
+              onClick={() => setMapPanelExpanded((expanded) => !expanded)}
+            >
+              {mapPanelExpanded ? 'Minimizează panoul' : 'Extinde panoul'}
+              <span aria-hidden="true">{mapPanelExpanded ? '−' : '+'}</span>
+            </button>
+            {mapPanelExpanded && <>
+              <span className="eyebrow">EUROPE EXPLORER</span>
+              <h1>Unde te poartă cheful?</h1>
+              <p>Apasă grupurile numerotate pentru a descoperi orașele.</p>
+              <label className="map-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Caută oraș sau țară"
+                  aria-label="Caută oraș sau țară"
+                />
+                {query && <button type="button" onClick={() => setQuery('')} aria-label="Șterge căutarea">×</button>}
+              </label>
+              <div className="map-explorer-actions">
+                <span className="map-result-count">{mapCities.length} {mapCities.length === 1 ? 'pin pe hartă' : 'pinuri pe hartă'}</span>
+              </div>
+              <div className="map-style-picker" role="group" aria-label="Stilul hărții">
+                {([
+                  ['light', 'Lumină'],
+                  ['dark', 'Noapte'],
+                  ['terrain', 'Relief'],
+                ] as const).map(([style, label]) => (
+                  <button
+                    className={mapStyle === style ? 'active' : ''}
+                    type="button"
+                    key={style}
+                    aria-pressed={mapStyle === style}
+                    onClick={() => setMapStyle(style)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>}
           </div>
         )}
         <button className="map-recenter" type="button" onClick={() => setRecenterVersion((value) => value + 1)}>
