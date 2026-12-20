@@ -199,6 +199,9 @@ function addDestinationLayers(
   selectedCityId: string | null,
   style: EuropeMapStyle,
 ) {
+  addDestinationPinImage(map, 'destination-pin', '#7668f5', '#4b8ff5');
+  addDestinationPinImage(map, 'destination-pin-selected', '#ed7197', '#f4a261');
+
   const source = map.getSource('destination-cities');
   if (!source) {
     map.addSource('destination-cities', {
@@ -239,15 +242,15 @@ function addDestinationLayers(
   });
   if (!map.getLayer('destination-points')) map.addLayer({
     id: 'destination-points',
-    type: 'circle',
+    type: 'symbol',
     source: 'destination-cities',
     filter: ['!', ['has', 'point_count']],
-    paint: {
-      'circle-color': ['case', ['get', 'selected'], '#ed7197', '#7167f5'],
-      'circle-radius': ['case', ['get', 'selected'], 10, 7],
-      'circle-stroke-color': '#ffffff',
-      'circle-stroke-width': 2.5,
-      'circle-opacity': 0.96,
+    layout: {
+      'icon-image': ['case', ['get', 'selected'], 'destination-pin-selected', 'destination-pin'],
+      'icon-size': ['case', ['get', 'selected'], 0.9, 0.78],
+      'icon-anchor': 'bottom',
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
     },
   });
   if (!map.getLayer('destination-point-labels')) map.addLayer({
@@ -271,4 +274,42 @@ function addDestinationLayers(
   });
   map.setPaintProperty('destination-point-labels', 'text-color', style === 'dark' ? '#ffffff' : '#263248');
   map.setPaintProperty('destination-point-labels', 'text-halo-color', style === 'dark' ? '#253044' : '#ffffff');
+}
+
+function addDestinationPinImage(map: import('mapbox-gl').Map, name: string, topColor: string, bottomColor: string) {
+  if (map.hasImage(name)) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 76;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Could not create the destination pin icon.');
+
+  const gradient = context.createLinearGradient(12, 4, 50, 72);
+  gradient.addColorStop(0, topColor);
+  gradient.addColorStop(1, bottomColor);
+
+  context.beginPath();
+  context.moveTo(32, 73);
+  context.bezierCurveTo(27, 65, 8, 43, 8, 27);
+  context.bezierCurveTo(8, 13.7, 18.7, 3, 32, 3);
+  context.bezierCurveTo(45.3, 3, 56, 13.7, 56, 27);
+  context.bezierCurveTo(56, 43, 37, 65, 32, 73);
+  context.closePath();
+  context.fillStyle = gradient;
+  context.shadowColor = 'rgb(27 37 74 / 38%)';
+  context.shadowBlur = 8;
+  context.shadowOffsetY = 3;
+  context.fill();
+  context.shadowColor = 'transparent';
+  context.lineWidth = 4;
+  context.strokeStyle = '#ffffff';
+  context.stroke();
+
+  context.beginPath();
+  context.arc(32, 27, 8, 0, Math.PI * 2);
+  context.fillStyle = '#ffffff';
+  context.fill();
+
+  map.addImage(name, context.getImageData(0, 0, canvas.width, canvas.height), { pixelRatio: 2 });
 }
