@@ -26,9 +26,9 @@ function MyTripsContent() {
 
   useEffect(() => {
     let active = true;
-    api<{ items: Trip[] }>('/trips')
+    api<Trip[]>('/trips')
       .then((data) => {
-        if (active) setTrips(data.items);
+        if (active) setTrips(data);
       })
       .catch(() => {
         if (active) setError('Intră în cont pentru a vedea călătoriile salvate.');
