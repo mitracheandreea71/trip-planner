@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then npm --prefix ../.. run db:deploy; fi && npm --prefix ../.. run build:api"
+  "buildCommand": "node scripts/vercel-build.mjs"
 }

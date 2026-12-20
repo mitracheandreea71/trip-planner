@@ -68,6 +68,6 @@ Web: http://localhost:3000 · API: http://localhost:4000/api · Health: http://l
 - **Local:** PostgreSQL în Docker Compose.
 - **Baza persistentă:** PostgreSQL Clever Cloud în regiune europeană.
 - **Deploy:** configurația Render din `render.yaml` sau proiecte Vercel separate pentru web și API.
-- **Migrații:** API-ul Render aplică migrațiile la pornire; proiectul Vercel pentru API rulează `prisma migrate deploy` doar pentru buildurile Production, înainte de compilare. Configurează Root Directory `apps/api` și setează `DATABASE_URL` pentru Production.
+- **Migrații:** API-ul Render aplică migrațiile la pornire; proiectul Vercel pentru API rulează `prisma migrate deploy` doar pentru buildurile Production, înainte de compilare, și reîncearcă automat dacă un alt deploy ține temporar advisory lock-ul Prisma. Configurează Root Directory `apps/api` și setează `DATABASE_URL` pentru Production.
 
 Producția curentă folosește proiecte Vercel separate pentru frontend și API. Configurația Render și Clever Cloud rămâne o alternativă și necesită propriile conturi și variabile de mediu.
