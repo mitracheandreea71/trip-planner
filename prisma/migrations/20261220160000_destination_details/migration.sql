@@ -52,7 +52,7 @@ ON CONFLICT ("slug") DO UPDATE SET
   "estimated_daily_eur" = EXCLUDED."estimated_daily_eur",
   "short_description" = EXCLUDED."short_description";
 
-WITH attractions ("city_slug", "name", "description", "category", "visit_hours") AS (
+WITH attraction_data ("city_slug", "name", "description", "category", "visit_hours") AS (
   VALUES
     ('venetia', 'Bazilica Sfântul Marcu', 'Mozaicurile aurii și piața monumentală spun povestea vechii Republici Venețiene.', 'LANDMARK', 2.0),
     ('milano', 'Domul din Milano', 'Urcă pe terasa catedralei pentru o priveliște amplă peste centrul orașului.', 'LANDMARK', 2.5),
@@ -172,7 +172,7 @@ SELECT
   attraction."description",
   attraction."category"::"AttractionCategory",
   attraction."visit_hours"
-FROM attractions AS attraction
+FROM attraction_data AS attraction
 JOIN "cities" AS city ON city."slug" = attraction."city_slug"
 WHERE NOT EXISTS (
   SELECT 1

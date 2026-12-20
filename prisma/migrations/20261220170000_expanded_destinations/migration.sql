@@ -79,7 +79,7 @@ FROM destinations AS destination
 JOIN "countries" AS country ON country."code" = destination."country_code"
 ON CONFLICT ("slug") DO NOTHING;
 
-WITH attractions ("city_slug", "name", "description", "category", "visit_hours") AS (
+WITH attraction_data ("city_slug", "name", "description", "category", "visit_hours") AS (
   VALUES
     ('veliko-tarnovo', 'Cetatea Tsarevets', 'Explorează fortificația medievală și ruinele palatului de pe colina care domină orașul.', 'LANDMARK', 2.5),
     ('nessebar', 'Orașul vechi Nessebar', 'Descoperă bisericile istorice și străzile pietruite ale peninsulei incluse în patrimoniul UNESCO.', 'NEIGHBORHOOD', 2.5),
@@ -138,7 +138,7 @@ SELECT
   attraction."description",
   attraction."category"::"AttractionCategory",
   attraction."visit_hours"
-FROM attractions AS attraction
+FROM attraction_data AS attraction
 JOIN "cities" AS city ON city."slug" = attraction."city_slug"
 WHERE NOT EXISTS (
   SELECT 1
