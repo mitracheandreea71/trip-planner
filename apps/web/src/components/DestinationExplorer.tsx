@@ -18,6 +18,9 @@ export function DestinationExplorer() {
   const [recommendedCityIds, setRecommendedCityIds] = useState<Set<string> | null>(null);
   const [seasonLoading, setSeasonLoading] = useState(false);
   const [seasonError, setSeasonError] = useState('');
+  const [flightResults, setFlightResults] = useState<Record<string, { status: string; results: FlightPrice[] }>>({});
+  const [flightLoading, setFlightLoading] = useState(false);
+  const [flightError, setFlightError] = useState('');
   const [mapStyle, setMapStyle] = useState<EuropeMapStyle>('light');
   const [mapPanelExpanded, setMapPanelExpanded] = useState(true);
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
@@ -135,6 +138,44 @@ export function DestinationExplorer() {
   }, [cities, query, recommendedCityIds, stayDays]);
   const mapCities = useMemo(() => filtered.filter((city) => city.country.code !== 'RO'), [filtered]);
   const selectedCity = cities.find((city) => city.id === selectedCityId);
+
+  useEffect(() => {
+    if (!vacationStart || !vacationEnd || !stayDays || Number(stayDays) < 1 || filtered.length === 0) {
+      setFlightResults({});
+      setFlightError('');
+      setFlightLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    const queue = [...filtered];
+    const results: Record<string, { status: string; results: FlightPrice[] }> = {};
+    let firstError = '';
+    setFlightResults({});
+    setFlightError('');
+    setFlightLoading(true);
+    async function worker() {
+      while (queue.length && !controller.signal.aborted) {
+        const city = queue.shift()!;
+        try {
+          const response = await api<{ cityId: string; status: string; results: FlightPrice[] }>(
+            `/flights/search?cityId=${encodeURIComponent(city.id)}&start=${vacationStart}&end=${vacationEnd}&stayDays=${encodeURIComponent(stayDays)}`,
+            { signal: controller.signal },
+          );
+          results[city.id] = response;
+          if (!controller.signal.aborted) setFlightResults((previous) => ({ ...previous, [city.id]: response }));
+        } catch (reason) {
+          if (!controller.signal.aborted && !firstError && reason instanceof Error) firstError = reason.message;
+        }
+      }
+    }
+    void Promise.all(Array.from({ length: Math.min(4, queue.length) }, () => worker())).finally(() => {
+      if (!controller.signal.aborted) {
+        setFlightError(firstError);
+        setFlightLoading(false);
+      }
+    });
+    return () => controller.abort();
+  }, [filtered, stayDays, vacationEnd, vacationStart]);
 
   return (
     <>
@@ -299,6 +340,26 @@ export function DestinationExplorer() {
                   </div>
                 </div>
                 <p className="city-description">{city.shortDescription}</p>
+                {vacationStart && vacationEnd && stayDays && (
+                  <div className="city-flight-prices" aria-live="polite">
+                    {flightResults[city.id]?.results.length ? flightResults[city.id].results.map((flight) => (
+                      <div className="city-flight-result" key={`${flight.origin}-${flight.departureAt}-${flight.returnAt}`}>
+                        <div>
+                          <strong>{formatFlightPrice(flight.price, flight.currency)}</strong>
+                          <span>{formatFlightDate(flight.departureAt)} – {formatFlightDate(flight.returnAt)} · {flight.origin} · {formatStops(flight.stops)}</span>
+                          <small>Date din cache, afișate la {formatFlightDate(flight.fetchedAt.slice(0, 10))}; prețul poate fi diferit la cumpărare.</small>
+                        </div>
+                        <a href={flight.link} target="_blank" rel="noopener noreferrer">Cumpără pe Aviasales ↗</a>
+                      </div>
+                    )) : flightResults[city.id]?.status === 'airport_unavailable' ? (
+                      <p className="flight-note">Nu avem cod de aeroport pentru această destinație.</p>
+                    ) : flightResults[city.id]?.status === 'no_cached_prices' ? (
+                      <p className="flight-note">Nu am găsit prețuri salvate pentru aceste date.</p>
+                    ) : flightLoading ? (
+                      <p className="flight-note">Se caută prețuri salvate pentru perioada aleasă…</p>
+                    ) : null}
+                  </div>
+                )}
                 <div className="city-meta">
                   <span>{city.recommendedDays} zile · €{city.estimatedDailyEur}/zi</span>
                   <a href={`/plan-trip?city=${city.slug}`}>Planifică →</a>
@@ -309,8 +370,35 @@ export function DestinationExplorer() {
           ))}
         </div>
       )}
+      {flightError && vacationStart && vacationEnd && stayDays && <p className="flight-api-error" role="status">{flightError}</p>}
     </>
   );
+}
+
+type FlightPrice = {
+  origin: string;
+  price: number;
+  currency: string;
+  departureAt: string;
+  returnAt: string;
+  stops: number;
+  airline: string | null;
+  link: string;
+  fetchedAt: string;
+};
+
+function formatFlightPrice(price: number, currency: string) {
+  return new Intl.NumberFormat('ro-RO', { style: 'currency', currency, maximumFractionDigits: 0 }).format(price);
+}
+
+function formatFlightDate(date: string) {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(parsed);
+}
+
+function formatStops(stops: number) {
+  if (stops === 0) return 'zbor direct';
+  return `${stops} ${stops === 1 ? 'escală' : 'escale'}`;
 }
 
 function getVacationMonths(startDate: string, endDate: string) {

@@ -2521,6 +2521,67 @@ footer:not(.home-footer):not(.auth-footer) {
   line-height: 1.65;
 }
 
+.city-flight-prices {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.city-flight-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.city-flight-result > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.city-flight-result strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.city-flight-result span,
+.city-flight-result small,
+.flight-note {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.city-flight-result a {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.flight-note,
+.flight-api-error {
+  margin: 4px 0;
+}
+
+.flight-api-error {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 470px) {
+  .city-flight-result {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .trip-fields input,
 .night-fields select,
 .planner-row select {
