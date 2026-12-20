@@ -82,6 +82,25 @@ export class CitiesService {
     const items = await this.prisma.city.findMany({ where: q ? { OR: [{ name: { contains: q, mode: 'insensitive' } }, { country: { nameRo: { contains: q, mode: 'insensitive' } } }] } : undefined, include: { country: true }, orderBy: { name: 'asc' } });
     return { items };
   }
+  async recommendedForMonths(months: number[]) {
+    const cities = await this.prisma.city.findMany({
+      include: { climateProfiles: { where: { month: { in: months } } } },
+    });
+    const items = cities.flatMap((city) => {
+      const scores = city.climateProfiles.map((profile) => {
+        const temperatureScore = Math.max(0, 100 - Math.abs(profile.averageTempC - 22) * 5);
+        const sunshineScore = Math.min(100, profile.sunshineHours * 10);
+        const rainScore = Math.max(0, 100 - profile.rainfallMm * 0.75);
+        const crowdScore = Math.max(0, 100 - (profile.crowdLevel - 1) * 20);
+        const costScore = Math.max(0, 100 - Math.max(0, profile.estimatedDailyEur - city.estimatedDailyEur) * 0.8);
+        return Math.round(temperatureScore * 0.3 + sunshineScore * 0.22 + rainScore * 0.16 + crowdScore * 0.14 + costScore * 0.18);
+      });
+      if (scores.length !== months.length) return [];
+      const score = Math.round(scores.reduce((total, value) => total + value, 0) / scores.length);
+      return score >= 65 ? [{ cityId: city.id, score }] : [];
+    }).sort((a, b) => b.score - a.score);
+    return { items };
+  }
   async detail(slug: string) {
     const city = await this.prisma.city.findUnique({
       where: { slug },

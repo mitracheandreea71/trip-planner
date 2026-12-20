@@ -11,12 +11,27 @@ export function DestinationExplorer() {
   const [cities, setCities] = useState<City[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
+  const [vacationStart, setVacationStart] = useState('');
+  const [vacationEnd, setVacationEnd] = useState('');
+  const [stayDays, setStayDays] = useState('');
+  const [recommendedCityIds, setRecommendedCityIds] = useState<Set<string> | null>(null);
+  const [seasonLoading, setSeasonLoading] = useState(false);
+  const [seasonError, setSeasonError] = useState('');
   const [mapStyle, setMapStyle] = useState<EuropeMapStyle>('light');
   const [mapPanelExpanded, setMapPanelExpanded] = useState(true);
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
   const [recenterVersion, setRecenterVersion] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const vacationMonths = useMemo(() => getVacationMonths(vacationStart, vacationEnd), [vacationEnd, vacationStart]);
+  const periodNights = vacationStart && vacationEnd
+    ? Math.round((Date.parse(`${vacationEnd}T00:00:00Z`) - Date.parse(`${vacationStart}T00:00:00Z`)) / 86_400_000)
+    : 0;
+  const maxStayDays = periodNights > 0 ? Math.min(periodNights, 14) : 14;
+
+  useEffect(() => {
+    if (periodNights > 0 && Number(stayDays) > maxStayDays) setStayDays(String(maxStayDays));
+  }, [maxStayDays, periodNights, stayDays]);
 
   useEffect(() => {
     let active = true;
@@ -40,6 +55,31 @@ export function DestinationExplorer() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (vacationMonths.length === 0) {
+      setRecommendedCityIds(null);
+      setSeasonError('');
+      setSeasonLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setRecommendedCityIds(new Set());
+    setSeasonLoading(true);
+    setSeasonError('');
+    api<{ items: { cityId: string; score: number }[] }>(`/cities/seasonal?months=${vacationMonths.join(',')}`, { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setRecommendedCityIds(new Set(data.items.map((item) => item.cityId)));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSeasonError('Nu s-au putut calcula recomandările pentru lunile alese.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSeasonLoading(false);
+      });
+    return () => controller.abort();
+  }, [vacationMonths]);
+
   async function toggleFavorite(cityId: string) {
     try {
       if (favorites.has(cityId)) {
@@ -62,9 +102,11 @@ export function DestinationExplorer() {
     const search = query.trim().toLocaleLowerCase('ro');
     return cities.filter((city) => {
       const matchesSearch = `${city.name} ${city.country.nameRo}`.toLocaleLowerCase('ro').includes(search);
-      return matchesSearch;
+      const matchesSeason = recommendedCityIds === null || recommendedCityIds.has(city.id);
+      const matchesDuration = !stayDays || city.recommendedDays <= Number(stayDays);
+      return matchesSearch && matchesSeason && matchesDuration;
     });
-  }, [cities, query]);
+  }, [cities, query, recommendedCityIds, stayDays]);
   const mapCities = useMemo(() => filtered.filter((city) => city.country.code !== 'RO'), [filtered]);
   const selectedCity = cities.find((city) => city.id === selectedCityId);
 
@@ -95,6 +137,47 @@ export function DestinationExplorer() {
               <span className="eyebrow">EXPLORARE EUROPA</span>
               <h1>Unde te poartă cheful?</h1>
               <p>Apasă grupurile numerotate pentru a descoperi orașele.</p>
+              <div className="map-vacation-filter" aria-label="Filtrează după perioada concediului și durata șederii">
+                <label>
+                  Perioada concediului
+                  <input
+                    type="date"
+                    value={vacationStart}
+                    onChange={(event) => setVacationStart(event.target.value)}
+                    aria-label="Prima zi de concediu"
+                  />
+                </label>
+                <label>
+                  Până la
+                  <input
+                    type="date"
+                    min={vacationStart || undefined}
+                    value={vacationEnd}
+                    onChange={(event) => setVacationEnd(event.target.value)}
+                    aria-label="Ultima zi de concediu"
+                  />
+                </label>
+                <label className="map-vacation-days">
+                  Zile de ședere
+                  <input
+                    type="number"
+                    min="1"
+                    max={maxStayDays}
+                    value={stayDays}
+                    onChange={(event) => setStayDays(event.target.value)}
+                    placeholder="Oricâte"
+                    aria-label="Numărul de zile dorit în oraș"
+                  />
+                </label>
+              </div>
+              {vacationMonths.length > 0 && (
+                <p className="map-filter-status" role="status">
+                  {seasonLoading
+                    ? 'Se caută orașele recomandate pentru perioada aleasă…'
+                    : `${filtered.length} ${filtered.length === 1 ? 'oraș recomandat' : 'orașe recomandate'} în ${formatVacationMonths(vacationMonths)}`}
+                </p>
+              )}
+              {seasonError && <p className="map-filter-error" role="alert">{seasonError}</p>}
               <label className="map-search">
                 <span aria-hidden="true">⌕</span>
                 <input
@@ -148,7 +231,7 @@ export function DestinationExplorer() {
         </div>
       ) : (
         <div className="destination-grid">
-          {filtered.map((city, index) => (
+          {filtered.length === 0 ? <p className="map-filter-empty">Nu am găsit orașe recomandate pentru filtrele alese.</p> : filtered.map((city, index) => (
             <Reveal className="destination-reveal" key={city.id}>
             <article className="city-card">
               <div className={`city-image city-image-${index % 4}`}>
@@ -184,4 +267,24 @@ export function DestinationExplorer() {
       )}
     </>
   );
+}
+
+function getVacationMonths(startDate: string, endDate: string) {
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  const end = Date.parse(`${endDate}T00:00:00Z`);
+  if (!startDate || !endDate || !Number.isFinite(start) || !Number.isFinite(end) || end < start) return [];
+
+  const months = new Set<number>();
+  const cursor = new Date(start);
+  const finalDate = new Date(end);
+  while (cursor <= finalDate && months.size < 12) {
+    months.add(cursor.getUTCMonth() + 1);
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1, 1);
+  }
+  return [...months];
+}
+
+function formatVacationMonths(months: number[]) {
+  const names = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+  return months.map((month) => names[month - 1]).join(', ');
 }
